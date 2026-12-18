@@ -1,0 +1,28 @@
+(version 1)
+
+# USB D+/D-: 90 ohm coplanar pair needs 0.254 mm (10 mil) to the surrounding GND copper (JLC calculator, 7628 stack).
+(rule "usb_pair_to_pour"
+  (condition "A.NetClass == 'USB' && B.Type == 'Zone'")
+  (constraint clearance (min 0.254mm)))
+
+# JLCPCB 4-layer vias are plugged with solder mask by default: keep via copper >= 0.35 mm from pad mask openings
+# (jlcpcb.com/capabilities/pcb-capabilities, "plugged vias"). Applies to every via and every SMD/PTH pad.
+(rule "plugged_via_to_pad"
+  (condition "A.Type == 'Via' && B.Type == 'Pad'")
+  (constraint physical_clearance (min 0.35mm)))
+
+# Thermal reliefs on every GND pad except U1's exposed pad: the boards are hand soldered, and small pads flooded
+# into four GND layers will not wet with an iron (and tombstone in reflow). U1 EP and the USB-C shell stay solid.
+# memberOfFootprint() is required: A.Parent.Reference does not match pads in KiCad 10 (adapter-pcbs handover).
+(rule "gnd_pad_reliefs"
+  (condition "A.Type == 'Pad' && A.NetName == 'GND' && !A.memberOfFootprint('U1') && !A.memberOfFootprint('J1')")
+  (constraint zone_connection thermal_reliefs)
+  (constraint thermal_relief_gap (min 0.25mm))
+  (constraint thermal_spoke_width (min 0.3mm)))
+
+# GND pins of the input connector: reliefs too, but wider spokes (they carry the full return current).
+(rule "j1_gnd_reliefs"
+  (condition "A.Type == 'Pad' && A.NetName == 'GND' && A.memberOfFootprint('J1') && A.Pad_Type != 'NPTH, mechanical'")
+  (constraint zone_connection thermal_reliefs)
+  (constraint thermal_relief_gap (min 0.25mm))
+  (constraint thermal_spoke_width (min 0.4mm)))
