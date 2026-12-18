@@ -5455,7 +5455,7 @@
 		)
 		(uuid "729a75db-02c7-5558-b24e-6dd50985044d")
 	)
-	(text "U2 at J1: D+/D- flow through (1-6, 3-4),\nVBUS pin on the connector side of FB1."
+	(text "U2 at J1: D+/D- flow through (1-6, 3-4),\nVBUS pin on the connector side of FB1, C9 at the pin."
 		(exclude_from_sim no)
 		(at 78.74 76.2 0)
 		(effects
@@ -5477,7 +5477,7 @@
 		)
 		(uuid "14783ba9-30af-58a8-8f66-8d24f790aaa0")
 	)
-	(text "FB1 3 A bead, F1 1.1 A hold PTC (only the port 5 V goes through it: a shorted port cable trips F1, the CP2105 keeps running).\nC1 10 uF bulk at the bead: with U1's 1.1 uF about 11 uF nominal on VBUS (~7 uF effective at 5 V).\nJP1/JP2 are bridged by a copper trace: cut to stop 5 V reaching that port's pin 1 (always cut when wired to a\nflight controller's TELEM pin 1: the FC's 5 V regulator passes reverse current with no limit).\nGH contacts are rated 1 A; USB 2.0 hosts guarantee 0.5 A."
+	(text "FB1 3 A bead, F1 1.1 A hold PTC (only the port 5 V goes through it; it protects the wiring and the GH contacts. A short or a big\ncapacitive hot-plug on a port still pulls +5V down through F1's ~0.1 ohm, so the CP2105 resets and both ports re-enumerate).\nC1 10 uF bulk at the bead: with U1's 1.1 uF about 11 uF nominal on VBUS (~7 uF effective at 5 V).\nJP1/JP2 are bridged by a copper trace: cut to stop 5 V reaching that port's pin 1 (always cut when wired to a\nflight controller's TELEM pin 1: the FC's 5 V regulator passes reverse current with no limit).\nGH contacts are rated 1 A; USB 2.0 hosts guarantee 0.5 A."
 		(exclude_from_sim no)
 		(at 17.78 198.12 0)
 		(effects
@@ -5629,7 +5629,7 @@
 				)
 			)
 		)
-		(property "MPN" "USB-Type-C-B-229 (Kosmodrom, as uartc P1)"
+		(property "MPN" "Kosmodrom USB-Type-C-B-229"
 			(at 38.1 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5640,7 +5640,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C165948"
+		(property "Spec" "USB-C 16P top mount, THT shell, the owner's part (uartc P1)"
 			(at 38.1 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5651,7 +5651,7 @@
 				)
 			)
 		)
-		(property "Spec" "USB-C 16P top mount, THT shell. Same land as Korean Hroparts TYPE-C-31-M-12 (LCSC C165948), the alternate"
+		(property "Alt" "Korean Hroparts TYPE-C-31-M-12, LCSC C165948 (same land)"
 			(at 38.1 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5953,7 +5953,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C26083"
+		(property "Spec" "1M 1% 0402, USB-C shell to GND (as uartc R1)"
 			(at 63.5 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -5964,7 +5964,7 @@
 				)
 			)
 		)
-		(property "Spec" "1M 1% 0402, USB-C shell to GND (as uartc R1)"
+		(property "LCSC" "C26083"
 			(at 63.5 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -6144,7 +6144,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C9196"
+		(property "Spec" "1nF 2kV X7R 1206, USB-C shell to GND (as uartc C1)"
 			(at 73.66 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -6155,7 +6155,7 @@
 				)
 			)
 		)
-		(property "Spec" "1nF 2kV X7R 1206, USB-C shell to GND (as uartc C1)"
+		(property "LCSC" "C9196"
 			(at 73.66 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -6335,7 +6335,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25905"
+		(property "Spec" "5.1k 1% 0402 USB-C Rd (UFP, default USB power)"
 			(at 63.5 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6346,7 +6346,7 @@
 				)
 			)
 		)
-		(property "Spec" "5.1k 1% 0402 USB-C Rd (UFP, default USB power)"
+		(property "LCSC" "C25905"
 			(at 63.5 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6526,7 +6526,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25905"
+		(property "Spec" "5.1k 1% 0402 USB-C Rd (UFP, default USB power)"
 			(at 71.12 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6537,7 +6537,7 @@
 				)
 			)
 		)
-		(property "Spec" "5.1k 1% 0402 USB-C Rd (UFP, default USB power)"
+		(property "LCSC" "C25905"
 			(at 71.12 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -6715,6 +6715,17 @@
 				)
 			)
 		)
+		(property "Spec" "USB ESD, SOT-23-6, VBR >= 6 V"
+			(at 91.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "LCSC" "C7519"
 			(at 91.44 63.5 0)
 			(hide yes)
@@ -6726,7 +6737,7 @@
 				)
 			)
 		)
-		(property "Spec" "USB ESD, SOT-23-6, VBR >= 6 V"
+		(property "Alt" "UMW USBLC6-2SC6, LCSC C2687116"
 			(at 91.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -6919,6 +6930,274 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 101.6 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fd515eb4-5951-53bc-a9e4-0d8cce81a9c1")
+		(property "Reference" "C9"
+			(at 104.14 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 104.14 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "YAGEO CC0603KRX7R9BB104"
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Spec" "100 nF at U2 VBUS (pin 5), ST DS4260 Fig. 17 layout"
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 101.6 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0514e9f3-2de0-506f-88cb-4638813ffa82")
+		)
+		(pin "2"
+			(uuid "f563a474-6e19-5af2-998e-0fcff446aac1")
+		)
+		(instances
+			(project "cp2105-usbc-v0.1"
+				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
+					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 101.6 59.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "2567d3dc-dbd8-5332-8a7a-8caa2ea0a24f")
+		(property "Reference" "#PWR09"
+			(at 101.6 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBUS"
+			(at 101.6 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 101.6 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 101.6 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "642e4d75-e528-56ab-b6f2-6beeb69b1b2a")
+		)
+		(instances
+			(project "cp2105-usbc-v0.1"
+				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
+					(reference "#PWR09")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 101.6 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "45af031c-8e50-50cf-b0c8-c9724ae93750")
+		(property "Reference" "#PWR10"
+			(at 101.6 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 101.6 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 101.6 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 101.6 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 101.6 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4f186a69-7a14-5157-9cba-041c7b948ed6")
+		)
+		(instances
+			(project "cp2105-usbc-v0.1"
+				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
+					(reference "#PWR10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 35.56 177.8 90)
 		(unit 1)
@@ -6993,7 +7272,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C85831"
+		(property "Spec" "120R@100MHz, 3 A (85 C), DCR 0.04R max, 0603"
 			(at 35.56 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7004,7 +7283,7 @@
 				)
 			)
 		)
-		(property "Spec" "120R@100MHz, 3 A (85 C), DCR 0.04R max, 0603"
+		(property "LCSC" "C85831"
 			(at 35.56 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7040,8 +7319,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2567d3dc-dbd8-5332-8a7a-8caa2ea0a24f")
-		(property "Reference" "#PWR09"
+		(uuid "30c89fc4-45d8-5d4c-bfa6-bf4445a44650")
+		(property "Reference" "#PWR11"
 			(at 25.4 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7096,12 +7375,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "642e4d75-e528-56ab-b6f2-6beeb69b1b2a")
+			(uuid "f4d619b2-364f-56d6-8c9d-062fed42a953")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR09")
+					(reference "#PWR11")
 					(unit 1)
 				)
 			)
@@ -7117,8 +7396,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "aa2ef69e-db06-55d2-aeb8-dd840c0cab7d")
-		(property "Reference" "#FLG10"
+		(uuid "8bbdb5ee-f737-5276-8d0d-c6c3ccc306bf")
+		(property "Reference" "#FLG12"
 			(at 27.94 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7173,12 +7452,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "369c5fd5-dbb4-500f-b40d-c4462def7913")
+			(uuid "b0bb8ce6-dd20-5e7b-abb2-6ae2e2894b57")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#FLG10")
+					(reference "#FLG12")
 					(unit 1)
 				)
 			)
@@ -7194,8 +7473,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "30c89fc4-45d8-5d4c-bfa6-bf4445a44650")
-		(property "Reference" "#PWR11"
+		(uuid "9edb2726-3245-5d3b-b02c-c819b8b0eb9c")
+		(property "Reference" "#PWR13"
 			(at 45.72 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7250,12 +7529,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f4d619b2-364f-56d6-8c9d-062fed42a953")
+			(uuid "311af138-6e86-5820-a8ce-719365d541f2")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR11")
+					(reference "#PWR13")
 					(unit 1)
 				)
 			)
@@ -7271,8 +7550,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "8bbdb5ee-f737-5276-8d0d-c6c3ccc306bf")
-		(property "Reference" "#FLG12"
+		(uuid "f8283181-9f70-5331-94a0-4b4d35d6ce29")
+		(property "Reference" "#FLG14"
 			(at 53.34 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7327,12 +7606,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b0bb8ce6-dd20-5e7b-abb2-6ae2e2894b57")
+			(uuid "81698ef7-c2ca-527d-a438-1378fb818294")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#FLG12")
+					(reference "#FLG14")
 					(unit 1)
 				)
 			)
@@ -7415,7 +7694,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C96446"
+		(property "Spec" "10uF 25V X5R 0603 (25 V part: less DC-bias loss at 5 V)"
 			(at 58.42 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -7426,7 +7705,7 @@
 				)
 			)
 		)
-		(property "Spec" "10uF 25V X5R 0603 (25 V part: less DC-bias loss at 5 V)"
+		(property "LCSC" "C96446"
 			(at 58.42 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -7462,8 +7741,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9edb2726-3245-5d3b-b02c-c819b8b0eb9c")
-		(property "Reference" "#PWR13"
+		(uuid "617add51-4273-55b0-8405-07f965d54d47")
+		(property "Reference" "#PWR15"
 			(at 58.42 185.42 0)
 			(hide yes)
 			(show_name no)
@@ -7518,12 +7797,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "311af138-6e86-5820-a8ce-719365d541f2")
+			(uuid "666d13b9-9293-5146-937a-dd8a841fe4fb")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR13")
+					(reference "#PWR15")
 					(unit 1)
 				)
 			)
@@ -7604,6 +7883,17 @@
 				)
 			)
 		)
+		(property "Spec" "PTC 0805, Ihold 1.10 A / Itrip 2.20 A at 23 C, 6 V, R1max 0.21R"
+			(at 69.85 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "LCSC" "C89658"
 			(at 69.85 177.8 0)
 			(hide yes)
@@ -7615,7 +7905,7 @@
 				)
 			)
 		)
-		(property "Spec" "PTC 0805, Ihold 1.10 A / Itrip 2.20 A at 23 C, 6 V, R1max 0.21R"
+		(property "Alt" "Bourns MF-PSMF075X-2, LCSC C116173 (0.75 A hold, same footprint)"
 			(at 69.85 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7898,7 +8188,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C11702"
+		(property "Spec" "1k 1% 0402"
 			(at 132.08 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -7909,7 +8199,7 @@
 				)
 			)
 		)
-		(property "Spec" "1k 1% 0402"
+		(property "LCSC" "C11702"
 			(at 132.08 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -7945,8 +8235,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "4bc9e4d5-f051-5521-a4a3-888c5b95fbb5")
-		(property "Reference" "#PWR14"
+		(uuid "c2874557-3ab0-5a5b-8ed7-0f58f3fce761")
+		(property "Reference" "#PWR16"
 			(at 132.08 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -8001,12 +8291,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c1b776f8-c1a3-588b-a1e8-6dc87b806c72")
+			(uuid "ea836718-576f-50a1-b552-79d520d3e6f0")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR14")
+					(reference "#PWR16")
 					(unit 1)
 				)
 			)
@@ -8089,7 +8379,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C84267"
+		(property "Spec" "green 0603, Vf 3.0 V typ (on 5 V)"
 			(at 132.08 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -8100,7 +8390,7 @@
 				)
 			)
 		)
-		(property "Spec" "green 0603, Vf 3.0 V typ (on 5 V)"
+		(property "LCSC" "C84267"
 			(at 132.08 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -8136,8 +8426,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "617add51-4273-55b0-8405-07f965d54d47")
-		(property "Reference" "#PWR15"
+		(uuid "9dc28e4d-1c77-5441-a468-801eab3c9b2e")
+		(property "Reference" "#PWR17"
 			(at 132.08 193.04 0)
 			(hide yes)
 			(show_name no)
@@ -8192,12 +8482,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "666d13b9-9293-5146-937a-dd8a841fe4fb")
+			(uuid "ff66e3d2-5b97-51da-b67b-ab67df5bdbe2")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR15")
+					(reference "#PWR17")
 					(unit 1)
 				)
 			)
@@ -8278,7 +8568,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C109102"
+		(property "Spec" "USB 2.0 FS to dual UART, QFN-24 4x4, EP 2.75 (DS Table 9)"
 			(at 175.26 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -8289,7 +8579,7 @@
 				)
 			)
 		)
-		(property "Spec" "USB 2.0 FS to dual UART, QFN-24 4x4, EP 2.75 (DS Table 9)"
+		(property "LCSC" "C109102"
 			(at 175.26 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -8403,8 +8693,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c2874557-3ab0-5a5b-8ed7-0f58f3fce761")
-		(property "Reference" "#PWR16"
+		(uuid "2fb83101-ce83-5f11-a7d5-080c8535b447")
+		(property "Reference" "#PWR18"
 			(at 167.64 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -8459,12 +8749,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ea836718-576f-50a1-b552-79d520d3e6f0")
+			(uuid "59ff75c4-033e-552c-904c-4d5bf5fbf3a7")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR16")
+					(reference "#PWR18")
 					(unit 1)
 				)
 			)
@@ -8480,8 +8770,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9dc28e4d-1c77-5441-a468-801eab3c9b2e")
-		(property "Reference" "#PWR17"
+		(uuid "5c7fab7e-9999-5aa3-8d19-590e24e11c6a")
+		(property "Reference" "#PWR19"
 			(at 182.88 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -8536,12 +8826,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ff66e3d2-5b97-51da-b67b-ab67df5bdbe2")
+			(uuid "53ecbc1b-8a78-5c4d-a3d4-9b9642bd9d99")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR17")
+					(reference "#PWR19")
 					(unit 1)
 				)
 			)
@@ -8557,8 +8847,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a604e8b5-d5ec-51ca-9398-7a99831ee23b")
-		(property "Reference" "#FLG18"
+		(uuid "bf510ab9-2f10-51eb-b3e7-a9927a5e1846")
+		(property "Reference" "#FLG20"
 			(at 187.96 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -8613,12 +8903,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ffa3c552-6c5d-5441-939a-9a6a8bc80773")
+			(uuid "753be4ab-488e-5c94-957d-56e0b0968e65")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#FLG18")
+					(reference "#FLG20")
 					(unit 1)
 				)
 			)
@@ -8634,8 +8924,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5c7fab7e-9999-5aa3-8d19-590e24e11c6a")
-		(property "Reference" "#PWR19"
+		(uuid "562028b1-a6c0-5539-91a4-ca0c016acc34")
+		(property "Reference" "#PWR21"
 			(at 154.94 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -8690,12 +8980,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "53ecbc1b-8a78-5c4d-a3d4-9b9642bd9d99")
+			(uuid "2a107cf9-48bb-5d72-a413-55c4effe0563")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR19")
+					(reference "#PWR21")
 					(unit 1)
 				)
 			)
@@ -8711,8 +9001,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d39e79e9-792d-575b-9d0f-5be0f9b9c242")
-		(property "Reference" "#PWR20"
+		(uuid "5f504969-9b30-5161-b615-d9bb25b5bc99")
+		(property "Reference" "#PWR22"
 			(at 175.26 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -8767,12 +9057,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b5db8d18-d0db-5e3f-b2ba-3a4368b80e84")
+			(uuid "65003454-b334-54b0-a8ca-59b3556b8b42")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR20")
+					(reference "#PWR22")
 					(unit 1)
 				)
 			)
@@ -8788,8 +9078,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "eb18f1a7-a77f-5b51-9e8a-dfee506301ff")
-		(property "Reference" "#FLG21"
+		(uuid "3124cf5b-7b9d-57e2-a61d-a8ecfc01abfb")
+		(property "Reference" "#FLG23"
 			(at 182.88 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -8844,12 +9134,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0169c2fa-0a1d-5b7c-8c59-2363f0ed3777")
+			(uuid "40832839-1b88-50cb-bdea-70633643e959")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#FLG21")
+					(reference "#FLG23")
 					(unit 1)
 				)
 			)
@@ -8932,7 +9222,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "Spec" "REGIN 1 uF (DS Fig. 8), at pin 7"
 			(at 132.08 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -8943,7 +9233,7 @@
 				)
 			)
 		)
-		(property "Spec" "REGIN 1 uF (DS Fig. 8), at pin 7"
+		(property "LCSC" "C15849"
 			(at 132.08 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -8979,8 +9269,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5f504969-9b30-5161-b615-d9bb25b5bc99")
-		(property "Reference" "#PWR22"
+		(uuid "bcf6e0dd-a359-55d0-827a-fd8b061977ac")
+		(property "Reference" "#PWR24"
 			(at 132.08 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -9035,12 +9325,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "65003454-b334-54b0-a8ca-59b3556b8b42")
+			(uuid "dab4f9e5-3b9f-5e05-94ec-dfdb2d70ed5b")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR22")
+					(reference "#PWR24")
 					(unit 1)
 				)
 			)
@@ -9056,8 +9346,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e0e8ceab-4902-567f-b246-a4e5490d7e2a")
-		(property "Reference" "#PWR23"
+		(uuid "ebf07788-fbc3-58ef-98b5-8532e281263f")
+		(property "Reference" "#PWR25"
 			(at 132.08 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -9112,12 +9402,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2fbf54f9-aba0-5719-9e58-fc539c61e39a")
+			(uuid "7ad32344-516b-5e46-8a19-60e88b5e45b3")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR23")
+					(reference "#PWR25")
 					(unit 1)
 				)
 			)
@@ -9200,7 +9490,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "Spec" "REGIN 100 nF (CP2105-EK C5), at pin 7"
 			(at 142.24 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9211,7 +9501,7 @@
 				)
 			)
 		)
-		(property "Spec" "REGIN 100 nF (CP2105-EK C5), at pin 7"
+		(property "LCSC" "C14663"
 			(at 142.24 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9247,8 +9537,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "bcf6e0dd-a359-55d0-827a-fd8b061977ac")
-		(property "Reference" "#PWR24"
+		(uuid "579f8d51-3add-5beb-8e65-9da946896c9b")
+		(property "Reference" "#PWR26"
 			(at 142.24 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -9303,12 +9593,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "dab4f9e5-3b9f-5e05-94ec-dfdb2d70ed5b")
+			(uuid "78e7bb6f-83bd-51a9-ac96-573bb4d03fb0")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR24")
+					(reference "#PWR26")
 					(unit 1)
 				)
 			)
@@ -9324,8 +9614,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ebf07788-fbc3-58ef-98b5-8532e281263f")
-		(property "Reference" "#PWR25"
+		(uuid "01ac99cd-c6f8-56ee-817d-318db5b29148")
+		(property "Reference" "#PWR27"
 			(at 142.24 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -9380,12 +9670,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7ad32344-516b-5e46-8a19-60e88b5e45b3")
+			(uuid "a072e62b-c2a3-50f4-9100-147cc8e2aba8")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR25")
+					(reference "#PWR27")
 					(unit 1)
 				)
 			)
@@ -9468,7 +9758,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19666"
+		(property "Spec" "VDD 4.7 uF (DS Fig. 8: 1-5 uF total on VDD), at pin 6"
 			(at 205.74 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9479,7 +9769,7 @@
 				)
 			)
 		)
-		(property "Spec" "VDD 4.7 uF (DS Fig. 8: 1-5 uF total on VDD), at pin 6"
+		(property "LCSC" "C19666"
 			(at 205.74 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9515,8 +9805,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "579f8d51-3add-5beb-8e65-9da946896c9b")
-		(property "Reference" "#PWR26"
+		(uuid "c35b8eb5-81a1-5d57-bef9-86e81aa1c2a4")
+		(property "Reference" "#PWR28"
 			(at 205.74 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -9571,12 +9861,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "78e7bb6f-83bd-51a9-ac96-573bb4d03fb0")
+			(uuid "98ae09ee-df51-5f67-bb6c-dcd0deeff386")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR26")
+					(reference "#PWR28")
 					(unit 1)
 				)
 			)
@@ -9592,8 +9882,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "01ac99cd-c6f8-56ee-817d-318db5b29148")
-		(property "Reference" "#PWR27"
+		(uuid "241db1fe-546c-5510-9f78-b8e9532044d5")
+		(property "Reference" "#PWR29"
 			(at 205.74 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -9648,12 +9938,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a072e62b-c2a3-50f4-9100-147cc8e2aba8")
+			(uuid "1027971a-1f59-5a4c-a780-5e66e42868fc")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR27")
+					(reference "#PWR29")
 					(unit 1)
 				)
 			)
@@ -9736,7 +10026,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "Spec" "VDD 100 nF, at pin 6"
 			(at 215.9 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9747,7 +10037,7 @@
 				)
 			)
 		)
-		(property "Spec" "VDD 100 nF, at pin 6"
+		(property "LCSC" "C14663"
 			(at 215.9 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -9783,8 +10073,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c35b8eb5-81a1-5d57-bef9-86e81aa1c2a4")
-		(property "Reference" "#PWR28"
+		(uuid "cf7bace5-6d76-5a0d-b15a-042342b936bd")
+		(property "Reference" "#PWR30"
 			(at 215.9 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -9839,12 +10129,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "98ae09ee-df51-5f67-bb6c-dcd0deeff386")
+			(uuid "48829b0f-72d6-52ad-8273-3d41ae336649")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR28")
+					(reference "#PWR30")
 					(unit 1)
 				)
 			)
@@ -9860,8 +10150,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "241db1fe-546c-5510-9f78-b8e9532044d5")
-		(property "Reference" "#PWR29"
+		(uuid "9b31849e-f5f4-5a4c-a8f9-6889c8b229fc")
+		(property "Reference" "#PWR31"
 			(at 215.9 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -9916,12 +10206,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1027971a-1f59-5a4c-a780-5e66e42868fc")
+			(uuid "621fa58b-0df8-5fd2-9fe5-37c294219e62")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR29")
+					(reference "#PWR31")
 					(unit 1)
 				)
 			)
@@ -10004,7 +10294,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "Spec" "VIO 100 nF (CP2105-EK C3), at pin 5"
 			(at 226.06 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -10015,7 +10305,7 @@
 				)
 			)
 		)
-		(property "Spec" "VIO 100 nF (CP2105-EK C3), at pin 5"
+		(property "LCSC" "C14663"
 			(at 226.06 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -10051,8 +10341,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "cf7bace5-6d76-5a0d-b15a-042342b936bd")
-		(property "Reference" "#PWR30"
+		(uuid "117273ae-6341-5c1b-959a-b2b3c535e169")
+		(property "Reference" "#PWR32"
 			(at 226.06 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -10107,12 +10397,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "48829b0f-72d6-52ad-8273-3d41ae336649")
+			(uuid "6ab18715-b738-5e23-9109-0a42986b6841")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR30")
+					(reference "#PWR32")
 					(unit 1)
 				)
 			)
@@ -10128,8 +10418,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9b31849e-f5f4-5a4c-a8f9-6889c8b229fc")
-		(property "Reference" "#PWR31"
+		(uuid "0f523056-0c7f-5807-934d-7130e1ec68ae")
+		(property "Reference" "#PWR33"
 			(at 226.06 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -10184,12 +10474,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "621fa58b-0df8-5fd2-9fe5-37c294219e62")
+			(uuid "4f8dac22-bc6f-5cf8-b269-fac73cd8abfb")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR31")
+					(reference "#PWR33")
 					(unit 1)
 				)
 			)
@@ -10272,7 +10562,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25900"
+		(property "Spec" "4.7k 1% 0402 /RST pull-up to VIO (DS Fig. 8 note 2)"
 			(at 142.24 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -10283,7 +10573,7 @@
 				)
 			)
 		)
-		(property "Spec" "4.7k 1% 0402 /RST pull-up to VIO (DS Fig. 8 note 2)"
+		(property "LCSC" "C25900"
 			(at 142.24 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -10319,8 +10609,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "117273ae-6341-5c1b-959a-b2b3c535e169")
-		(property "Reference" "#PWR32"
+		(uuid "354761b7-696f-5a91-a824-112a1bafc744")
+		(property "Reference" "#PWR34"
 			(at 142.24 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -10375,12 +10665,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6ab18715-b738-5e23-9109-0a42986b6841")
+			(uuid "753971df-ca40-502a-8285-113d6b651688")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR32")
+					(reference "#PWR34")
 					(unit 1)
 				)
 			)
@@ -10463,7 +10753,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1779"
+		(property "Spec" "VPP 4.7 uF 25 V 0805 (DS Table 2 / Fig. 8 note 4: 4.7 uF; VPP 5.75 V to VIO+3.6 V while programming), pin 16 only"
 			(at 205.74 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10474,7 +10764,7 @@
 				)
 			)
 		)
-		(property "Spec" "VPP 4.7 uF 25 V 0805 (DS Table 2 / Fig. 8 note 4: 4.7 uF; VPP 5.75 V to VIO+3.6 V while programming), pin 16 only"
+		(property "LCSC" "C1779"
 			(at 205.74 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10510,8 +10800,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "0f523056-0c7f-5807-934d-7130e1ec68ae")
-		(property "Reference" "#PWR33"
+		(uuid "e3419436-6c4d-5b95-9f27-c86dd4dc98ff")
+		(property "Reference" "#PWR35"
 			(at 205.74 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -10566,12 +10856,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4f8dac22-bc6f-5cf8-b269-fac73cd8abfb")
+			(uuid "d85b6924-3ae0-5661-a66a-a3d16bf71b33")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR33")
+					(reference "#PWR35")
 					(unit 1)
 				)
 			)
@@ -10652,7 +10942,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -10663,7 +10953,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 48.26 0)
 			(hide yes)
 			(show_name no)
@@ -10764,7 +11054,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -10775,7 +11065,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -10876,7 +11166,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10887,7 +11177,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10988,7 +11278,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -10999,7 +11289,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -11100,7 +11390,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C133065"
+		(property "Spec" "JST GH 6P side entry, 1 A per contact"
 			(at 297.18 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -11111,7 +11401,7 @@
 				)
 			)
 		)
-		(property "Spec" "JST GH 6P side entry, 1 A per contact"
+		(property "LCSC" "C133065"
 			(at 297.18 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -11162,8 +11452,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "354761b7-696f-5a91-a824-112a1bafc744")
-		(property "Reference" "#PWR34"
+		(uuid "ca003c06-5dd4-5830-a4c3-f286bdd9bd5d")
+		(property "Reference" "#PWR36"
 			(at 287.02 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -11218,12 +11508,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "753971df-ca40-502a-8285-113d6b651688")
+			(uuid "4394f238-4877-5047-bd83-1936c589e589")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR34")
+					(reference "#PWR36")
 					(unit 1)
 				)
 			)
@@ -11239,8 +11529,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e3419436-6c4d-5b95-9f27-c86dd4dc98ff")
-		(property "Reference" "#PWR35"
+		(uuid "7f4d256b-b00e-5bd6-add7-9b6aa79115b9")
+		(property "Reference" "#PWR37"
 			(at 297.18 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -11295,12 +11585,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d85b6924-3ae0-5661-a66a-a3d16bf71b33")
+			(uuid "fa168853-33aa-55f7-a6d1-60a118b5762b")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR35")
+					(reference "#PWR37")
 					(unit 1)
 				)
 			)
@@ -11381,7 +11671,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -11392,7 +11682,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -11493,7 +11783,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11504,7 +11794,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11605,7 +11895,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11616,7 +11906,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11717,7 +12007,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25125"
+		(property "Spec" "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"
 			(at 254 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -11728,7 +12018,7 @@
 				)
 			)
 		)
-		(property "Spec" "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"
+		(property "LCSC" "C25125"
 			(at 254 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -11829,7 +12119,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C133065"
+		(property "Spec" "JST GH 6P side entry, 1 A per contact"
 			(at 297.18 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -11840,7 +12130,7 @@
 				)
 			)
 		)
-		(property "Spec" "JST GH 6P side entry, 1 A per contact"
+		(property "LCSC" "C133065"
 			(at 297.18 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -11891,8 +12181,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ca003c06-5dd4-5830-a4c3-f286bdd9bd5d")
-		(property "Reference" "#PWR36"
+		(uuid "2ed31ff8-c653-502f-af64-872befc193f8")
+		(property "Reference" "#PWR38"
 			(at 287.02 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -11947,12 +12237,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4394f238-4877-5047-bd83-1936c589e589")
+			(uuid "26735e58-29d8-58c4-b2a7-3c63ba82dd56")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR36")
+					(reference "#PWR38")
 					(unit 1)
 				)
 			)
@@ -11968,8 +12258,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7f4d256b-b00e-5bd6-add7-9b6aa79115b9")
-		(property "Reference" "#PWR37"
+		(uuid "619469cd-5bad-5f88-989c-1a3ef6b92acd")
+		(property "Reference" "#PWR39"
 			(at 297.18 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -12024,12 +12314,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fa168853-33aa-55f7-a6d1-60a118b5762b")
+			(uuid "3243e6d0-9b6f-5911-81ec-903bc3e9b828")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR37")
+					(reference "#PWR39")
 					(unit 1)
 				)
 			)
@@ -12112,7 +12402,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25117"
+		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~3 mA from 3.45 V VIO"
 			(at 256.54 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12123,7 +12413,7 @@
 				)
 			)
 		)
-		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~2.4 mA at 3.45 V"
+		(property "LCSC" "C25117"
 			(at 256.54 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12159,8 +12449,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2ed31ff8-c653-502f-af64-872befc193f8")
-		(property "Reference" "#PWR38"
+		(uuid "1dfaa691-7db5-583a-b968-2b438b4a69be")
+		(property "Reference" "#PWR40"
 			(at 256.54 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -12215,12 +12505,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "26735e58-29d8-58c4-b2a7-3c63ba82dd56")
+			(uuid "e964fedd-b49f-5238-adf7-31519966e4ea")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR38")
+					(reference "#PWR40")
 					(unit 1)
 				)
 			)
@@ -12303,7 +12593,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2286"
+		(property "Spec" "red 0603, Vf 1.8-2.4 V"
 			(at 256.54 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -12314,7 +12604,7 @@
 				)
 			)
 		)
-		(property "Spec" "red 0603, Vf 1.8-2.4 V"
+		(property "LCSC" "C2286"
 			(at 256.54 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -12417,7 +12707,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25117"
+		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~3 mA from 3.45 V VIO"
 			(at 271.78 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12428,7 +12718,7 @@
 				)
 			)
 		)
-		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~2.4 mA at 3.45 V"
+		(property "LCSC" "C25117"
 			(at 271.78 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12464,8 +12754,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "619469cd-5bad-5f88-989c-1a3ef6b92acd")
-		(property "Reference" "#PWR39"
+		(uuid "2287da97-add0-51b6-85e6-b57122319979")
+		(property "Reference" "#PWR41"
 			(at 271.78 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -12520,12 +12810,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3243e6d0-9b6f-5911-81ec-903bc3e9b828")
+			(uuid "ee97d81d-8bb3-584f-ba37-ffd94ab7a443")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR39")
+					(reference "#PWR41")
 					(unit 1)
 				)
 			)
@@ -12608,7 +12898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2286"
+		(property "Spec" "red 0603, Vf 1.8-2.4 V"
 			(at 271.78 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -12619,7 +12909,7 @@
 				)
 			)
 		)
-		(property "Spec" "red 0603, Vf 1.8-2.4 V"
+		(property "LCSC" "C2286"
 			(at 271.78 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -12722,7 +13012,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25117"
+		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~3 mA from 3.45 V VIO"
 			(at 287.02 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12733,7 +13023,7 @@
 				)
 			)
 		)
-		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~2.4 mA at 3.45 V"
+		(property "LCSC" "C25117"
 			(at 287.02 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -12769,8 +13059,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1dfaa691-7db5-583a-b968-2b438b4a69be")
-		(property "Reference" "#PWR40"
+		(uuid "7a5a17ce-11ef-5add-81f8-5bfd6eb6a5de")
+		(property "Reference" "#PWR42"
 			(at 287.02 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -12825,12 +13115,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e964fedd-b49f-5238-adf7-31519966e4ea")
+			(uuid "fd4d59bb-dce3-5cb3-8d48-a898d02129df")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR40")
+					(reference "#PWR42")
 					(unit 1)
 				)
 			)
@@ -12913,7 +13203,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2286"
+		(property "Spec" "red 0603, Vf 1.8-2.4 V"
 			(at 287.02 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -12924,7 +13214,7 @@
 				)
 			)
 		)
-		(property "Spec" "red 0603, Vf 1.8-2.4 V"
+		(property "LCSC" "C2286"
 			(at 287.02 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -13027,7 +13317,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25117"
+		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~3 mA from 3.45 V VIO"
 			(at 302.26 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -13038,7 +13328,7 @@
 				)
 			)
 		)
-		(property "Spec" "470R 1% 0402 LED resistor (CP2105-EK value), ~2.4 mA at 3.45 V"
+		(property "LCSC" "C25117"
 			(at 302.26 176.53 0)
 			(hide yes)
 			(show_name no)
@@ -13074,8 +13364,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2287da97-add0-51b6-85e6-b57122319979")
-		(property "Reference" "#PWR41"
+		(uuid "29737a9e-68c1-5d5d-b8f6-1ec6fe29fd19")
+		(property "Reference" "#PWR43"
 			(at 302.26 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -13130,12 +13420,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ee97d81d-8bb3-584f-ba37-ffd94ab7a443")
+			(uuid "e237b908-9f69-57f8-ad3b-5e091ea82a77")
 		)
 		(instances
 			(project "cp2105-usbc-v0.1"
 				(path "/5f7a2c10-2105-4c0a-9b1e-000000000c01"
-					(reference "#PWR41")
+					(reference "#PWR43")
 					(unit 1)
 				)
 			)
@@ -13218,7 +13508,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2286"
+		(property "Spec" "red 0603, Vf 1.8-2.4 V"
 			(at 302.26 184.15 0)
 			(hide yes)
 			(show_name no)
@@ -13229,7 +13519,7 @@
 				)
 			)
 		)
-		(property "Spec" "red 0603, Vf 1.8-2.4 V"
+		(property "LCSC" "C2286"
 			(at 302.26 184.15 0)
 			(hide yes)
 			(show_name no)

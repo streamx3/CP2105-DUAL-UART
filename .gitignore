@@ -45,3 +45,6 @@ fp-info-cache
 # Python
 __pycache__/
 *.pyc
+
+# Fab outputs are kept in git
+!*/fab/*.csv

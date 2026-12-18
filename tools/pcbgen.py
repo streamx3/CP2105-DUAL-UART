@@ -124,8 +124,8 @@ class Board:
             r.SetVisible(True)
         else:
             r.SetLayer(fab)
-            r.SetTextSize(pcbnew.VECTOR2I(mm(0.5), mm(0.5)))
-            r.SetTextThickness(mm(0.08))
+            r.SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))     # readable on the assembly drawing
+            r.SetTextThickness(mm(0.1))
             r.SetPosition(P(x, y))
         fp.Value().SetVisible(False)
         self.b.Add(fp)

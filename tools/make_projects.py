@@ -4,7 +4,7 @@
 
 Rules follow JLCPCB's 4-layer capabilities (jlcpcb.com/capabilities/pcb-capabilities, 2026-12-18) with margin:
 0.15 mm clearance/track (JLC min 0.09), 0.3 mm drill vias (JLC's free size), 0.3 mm copper to edge (JLC 0.2 routed,
-0.3 recommended), silk text >= 1.0 mm / 0.15 mm stroke (JLC min). Settings that are not rules are KiCad's defaults,
+0.3 recommended), silk text >= 0.8 mm (designators; labels are 1.0 mm, JLC's recommended minimum) / 0.15 mm stroke. Settings that are not rules are KiCad's defaults,
 taken from adapter-pcbs/16607-fpv-v0.1 (same KiCad 10 version).
 """
 import json, os
@@ -84,7 +84,7 @@ if __name__ == "__main__":
             "min_clearance": 0.15, "min_track_width": 0.15, "min_connection": 0.0,
             "min_via_diameter": 0.45, "min_via_annular_width": 0.075, "min_through_hole_diameter": 0.3,
             "min_hole_clearance": 0.2, "min_hole_to_hole": 0.25, "min_copper_edge_clearance": 0.3,
-            "min_silk_clearance": 0.0, "min_text_height": 1.0, "min_text_thickness": 0.15,
+            "min_silk_clearance": 0.0, "min_text_height": 0.8, "min_text_thickness": 0.15,
             "solder_mask_to_copper_clearance": 0.0,
         })
         ds["track_widths"] = [0.0, 0.2, 0.24, 0.3, 0.4, 0.5, 0.8]

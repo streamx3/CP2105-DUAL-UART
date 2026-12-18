@@ -30,8 +30,8 @@ FP_GH6 = "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
 
 # (MPN, LCSC, spec) per part type. LCSC numbers checked on jlcpcb.com/lcsc.com 2026-12-18 (docs/design_notes.md §9).
 PART = {
-    "R51": ("UNI-ROYAL 0402WGF510JTCE", "C25125", "51R 5% 0402: limits TX-vs-TX fights on a wrong (straight) cable"),
-    "R470": ("UNI-ROYAL 0402WGF4700TCE", "C25117", "470R 1% 0402 LED resistor (CP2105-EK value), ~2.4 mA at 3.45 V"),
+    "R51": ("UNI-ROYAL 0402WGF510JTCE", "C25125", "51R 1% 0402 in each UART line: limits the current when two outputs meet on a wrong cable"),
+    "R470": ("UNI-ROYAL 0402WGF4700TCE", "C25117", "470R 1% 0402 LED resistor (CP2105-EK value), ~3 mA from 3.45 V VIO"),
     "R1k": ("UNI-ROYAL 0402WGF1001TCE", "C11702", "1k 1% 0402"),
     "R4k7": ("UNI-ROYAL 0402WGF4701TCE", "C25900", "4.7k 1% 0402 /RST pull-up to VIO (DS Fig. 8 note 2)"),
     "R5k1": ("UNI-ROYAL 0402WGF5101TCE", "C25905", "5.1k 1% 0402 USB-C Rd (UFP, default USB power)"),
@@ -48,16 +48,25 @@ PART = {
     "PTC": ("Bourns MF-PSMF110X-2", "C89658", "PTC 0805, Ihold 1.10 A / Itrip 2.20 A at 23 C, 6 V, R1max 0.21R"),
     "U1": ("Silicon Labs CP2105-F01-GMR", "C109102", "USB 2.0 FS to dual UART, QFN-24 4x4, EP 2.75 (DS Table 9)"),
     "U2": ("STMicroelectronics USBLC6-2SC6", "C7519", "USB ESD, SOT-23-6, VBR >= 6 V"),
-    "USBC": ("USB-Type-C-B-229 (Kosmodrom, as uartc P1)", "C165948",
-             "USB-C 16P top mount, THT shell. Same land as Korean Hroparts TYPE-C-31-M-12 (LCSC C165948), the alternate"),
+    "USBC": ("Kosmodrom USB-Type-C-B-229", "",
+             "USB-C 16P top mount, THT shell, the owner's part (uartc P1)"),
     "GH4": ("JST SM04B-GHS-TB(LF)(SN)", "C189895", "JST GH 4P side entry"),
     "GH6": ("JST SM06B-GHS-TB(LF)(SN)", "C133065", "JST GH 6P side entry, 1 A per contact"),
 }
 
 
+ALT = {"USBC": "Korean Hroparts TYPE-C-31-M-12, LCSC C165948 (same land)",
+       "PTC": "Bourns MF-PSMF075X-2, LCSC C116173 (0.75 A hold, same footprint)",
+       "U2": "UMW USBLC6-2SC6, LCSC C2687116"}
+
+
 def props(key, extra=None):
     mpn, lcsc, spec = PART[key]
-    d = {"MPN": mpn, "LCSC": lcsc, "Spec": spec}
+    d = {"MPN": mpn, "Spec": spec}
+    if lcsc:
+        d["LCSC"] = lcsc
+    if key in ALT:
+        d["Alt"] = ALT[key]
     if extra:
         d.update(extra)
     return d
@@ -158,7 +167,12 @@ def build(variant):
     lab(Q["4"], "USB_D_N", 5.08)
     PWR("VBUS", *Q["5"])
     PWR("GND", *Q["2"])
-    T(78.74, 76.2, "U2 at J1: D+/D- flow through (1-6, 3-4),\nVBUS pin on the connector side of FB1.")
+    c9 = s.add("Device:C", "C9", "100n", 101.6, 63.5, 0, FP_C,
+               props("C100n", {"Spec": "100 nF at U2 VBUS (pin 5), ST DS4260 Fig. 17 layout"}),
+               ref_at=(104.14, 62.23), val_at=(104.14, 64.77), just="left")
+    PWR("VBUS", *c9["pins"]["1"])
+    PWR("GND", *c9["pins"]["2"])
+    T(78.74, 76.2, "U2 at J1: D+/D- flow through (1-6, 3-4),\nVBUS pin on the connector side of FB1, C9 at the pin.")
 
     # ================================================================ power
     T(20.32, 162.56, "POWER: VBUS -> FB1 -> +5V (CP2105, PWR LED) -> F1 PTC -> +5V_OUT -> JP1/JP2 -> ports", 2.0)
@@ -195,7 +209,8 @@ def build(variant):
                ref_at=(135.89, Y + 10.16), val_at=(135.89, Y + 12.7), just="left")
     PWR("GND", *d1["pins"]["1"])
     T(17.78, Y + 20.32,
-      "FB1 3 A bead, F1 1.1 A hold PTC (only the port 5 V goes through it: a shorted port cable trips F1, the CP2105 keeps running).\n"
+      "FB1 3 A bead, F1 1.1 A hold PTC (only the port 5 V goes through it; it protects the wiring and the GH contacts. A short or a big\n"
+      "capacitive hot-plug on a port still pulls +5V down through F1's ~0.1 ohm, so the CP2105 resets and both ports re-enumerate).\n"
       "C1 10 uF bulk at the bead: with U1's 1.1 uF about 11 uF nominal on VBUS (~7 uF effective at 5 V).\n"
       "JP1/JP2 are bridged by a copper trace: cut to stop 5 V reaching that port's pin 1 (always cut when wired to a\n"
       "flight controller's TELEM pin 1: the FC's 5 V regulator passes reverse current with no limit).\n"

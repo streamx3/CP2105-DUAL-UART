@@ -87,6 +87,7 @@ PLACE = {
     "C7": (129.4, 112.6, 0),                     # VPP
     # input power, top left
     "U2": (114.0, CY, 0),
+    "C9": (115.4, 111.2, 180),                   # 100 nF at U2 VBUS (pin 1 = VBUS on the right)
     "FB1": (112.9, 108.6, 0), "C1": (116.3, 108.6, 0), "F1": (116.4, 106.1, 0),
     "R10": (113.4, 106.1, 180), "D1": (110.5, 106.1, 0),
 }
@@ -170,7 +171,7 @@ if VARIANT == "usbc":
     T("VBUS", [(JX, Y["VB1"]), (108.95, Y["VB1"])], W_PWR)
     T("VBUS", [(JX, Y["VB2"]), (108.95, Y["VB2"])], W_PWR)
     T("VBUS", [(108.95, Y["VB2"]), (109.7, 115.7), (109.7, Y["VB1"]), (108.95, Y["VB1"])], W_PWR, L3)
-    T("VBUS", [(108.95, Y["VB1"]), (108.95, 109.4), (110.1, 108.6), (110.8, 108.6)], W_PWR, L3)
+    T("VBUS", [(108.95, Y["VB1"]), (108.95, 109.4), (109.8, 108.6), (110.8, 108.6)], 0.8, L3)
     # shell: the four THT tabs joined on L4, then 1M || 1nF 2kV to GND (C8, R17)
     sh = sorted(bd.pads("J1", "SH"))
     (xl, yt), (xl2, yb), (xr, yt2), (xr2, yb2) = sh[0], sh[1], sh[2], sh[3]
@@ -212,10 +213,19 @@ T("USB_D_P", [pad("U2", "1"), pad("U2", "6")], W_USB)
 T("USB_D_N", [pad("U2", "3"), pad("U2", "4")], W_USB)
 VS("VBUS", 116.6, CY)
 T("VBUS", [p5, (116.6, CY)], 0.3)
-T("VBUS", [(116.6, CY), (116.6, 111.2), (113.2, 111.2), (110.8, 108.8), (110.8, 108.6)], 0.4, L3)
+T("VBUS", [(116.6, CY), (117.45, 113.15), (117.45, 111.2), (113.2, 111.2), (110.8, 108.8), (110.8, 108.6)], 0.4, L3)
+# C9 100 nF right at U2's VBUS (ST DS4260 Fig. 17): VBUS via beside its pin 1, GND via beside pin 2
+VP("VBUS", 117.45, 111.2)
+T("VBUS", [pad("C9", "1"), (117.45, 111.2)], 0.4)
+VG(113.4, 110.3)
+T("GND", [pad("C9", "2"), (113.8, 110.7), (113.4, 110.3)], 0.4)
+# FB1 input: two vias (all VBUS current changes layer here on the USB-C board)
 if VARIANT == "usbc":
     VP("VBUS", 110.8, 108.6)
     T("VBUS", [(110.8, 108.6), pad("FB1", "1")], W_PWR)
+VP("VBUS", 110.0, 108.6)
+T("VBUS", [(110.0, 108.6), (110.8, 108.6)], W_PWR)
+T("VBUS", [(110.0, 108.6), (110.8, 108.6)], 0.8, L3)
 # pair U2 -> U1 (pins 3 D+, 4 D-)
 p6, p4 = pad("U2", "6"), pad("U2", "4")
 T("USB_D_P", [p6, (116.9, p6[1]), (117.6, U(3)[1]), U(3)], W_USB)
@@ -237,17 +247,24 @@ T("+5V", [(114.6, 107.5), (c1a[0], 107.5)], W_PWR)
 VP("+5V", 120.2, 121.0)
 T("+5V", [(114.6, 107.5), (114.6, 121.0), (120.2, 121.0)], W_PWR, L4)
 # +5V_OUT: L3 along the top to JP2, L4 down the left side to JP1
-VO = (118.7, f1b[1])
-VP("+5V_OUT", *VO)
+# (the inner layers are 0.5 oz: 1.0 mm there, and two vias wherever the port current changes layer)
+VO, VO2 = (118.7, f1b[1]), (118.7, f1b[1] - 0.8)
+for v_ in (VO, VO2):
+    VP("+5V_OUT", *v_)
 T("+5V_OUT", [f1b, VO], W_PWR)
+T("+5V_OUT", [f1b, (f1b[0] + 0.6, VO2[1]), VO2], W_PWR)
+T("+5V_OUT", [VO, VO2], W_PWR)
 jp2a = pad("JP2", "1")
 VP("+5V_OUT", 140.9, 107.85)
-T("+5V_OUT", [VO, (VO[0], 105.0), (139.9, 105.0), (139.9, 107.3), (140.9, 107.85)], W_PWR, L3)
-T("+5V_OUT", [jp2a, (140.9, 107.85)], W_PWR)
+VP("+5V_OUT", 141.6, 108.4)
+T("+5V_OUT", [VO2, (119.0, 105.0), (139.9, 105.0), (139.9, 107.3), (140.9, 107.85), (141.6, 108.4)], 1.0, L3)
+T("+5V_OUT", [jp2a, (140.9, 107.85), (141.6, 108.4)], W_PWR)
 jp1a = pad("JP1", "1")
 VP("+5V_OUT", 123.15, jp1a[1])
-T("+5V_OUT", [VO, (112.6, VO[1]), (112.6, 124.6), (123.15, 124.6)], W_PWR, L4)
+VP("+5V_OUT", 123.15, jp1a[1] + 0.8)
+T("+5V_OUT", [VO, (112.6, VO[1]), (112.6, 124.6), (123.15, 124.6), (123.15, 125.4)], 0.7, L4)
 T("+5V_OUT", [(123.15, jp1a[1]), jp1a], W_PWR)
+T("+5V_OUT", [(123.15, jp1a[1] + 0.8), (123.7, jp1a[1] + 0.25), jp1a], W_PWR)
 # port 5 V from the jumpers to pin 1 of each connector
 j2p1, j3p1 = pad("J2", "1"), pad("J3", "1")
 T("+5V_UART0", [pad("JP1", "2"), (127.6, 124.6), (129.1, 123.1), (j2p1[0] - 0.3, j2p1[1]), j2p1], W_PWR)
@@ -390,22 +407,110 @@ bd.text(S, LABEL, 105.3, 101.35, 1.0, TH, hj="left", width=0.85)
 bd.text(S, "PWR", pad("D1", "1")[0] + 0.9, 104.35, 1.0, TH)
 bd.text(S, "UART1", 127.1, 104.5, 1.0, TH, hj="right")
 bd.text(S, "UART0", 139.9, 122.0, 1.0, TH, hj="left")
-bd.text(S, "5V1", 142.4, 106.0, 1.0, TH, hj="left")
-bd.text(S, "5V0", 123.1, 124.6, 1.0, TH, hj="right")
+# jumper names: "U1 5V" = UART1's 5 V ("5V1" would read as 5.1 V)
+bd.text(S, "U1 5V", 142.5, 106.0, 1.0, TH, hj="left")
+bd.text(S, "U0 5V", 122.5, 124.6, 1.0, TH, hj="right")
 for d, name in (("D4", "TX1"), ("D5", "RX1"), ("D2", "TX0"), ("D3", "RX0")):
-    bd.text(S, name, pad(d, "1")[0] - 0.65, pad(d, "1")[1], 1.0, TH, hj="right")
-# pin names on the bottom side, under each pin column (the top side has the 51R rows behind the pads)
+    bd.text(S, name, pad(d, "1")[0] - 0.95, pad(d, "1")[1], 1.0, TH, hj="right")
+# group designators for the 51R rows (single ones do not fit at a 1.25 mm pitch)
+bd.text(S, "R2-R5", pad("R2", "1")[0] - 0.75, RB, 0.8, TH, hj="right", width=0.75)
+bd.text(S, "R9-R6", pad("R9", "1")[0] - 0.75, RT, 0.8, TH, hj="right", width=0.75)
+# pin names on the bottom side, under each pin column (the top side has the 51R rows behind the pads);
+# odd and even pins staggered so that neighbouring names do not touch
 NAMES = ["5V", "TX", "RX", "CTS", "RTS", "GND"]
-for jref, yc in (("J3", 102.9), ("J2", 125.1)):
+for jref, ys in (("J3", (102.0, 105.0)), ("J2", (126.0, 123.0))):
     for n, nm in enumerate(NAMES, 1):
         x = pad(jref, str(n))[0]
-        bd.text(SB, nm, x, yc, 1.0, TH, angle=90, mirror=True)
-bd.text(SB, "UART1", 127.1 - 3.2, 102.9, 1.0, TH, mirror=True)
-bd.text(SB, "UART0", 127.1 - 3.2, 125.1, 1.0, TH, mirror=True)
+        bd.text(SB, nm, x, ys[(n - 1) % 2], 1.0, TH, angle=90, mirror=True)
+bd.text(SB, "UART1", 119.5, 102.9, 1.0, TH, mirror=True)
+bd.text(SB, "UART0", 119.5, 125.1, 1.0, TH, mirror=True)
 if VARIANT == "gh4":
     for n, nm in enumerate(["VBUS", "D-", "D+", "GND"], 1):
         p_ = pad("J1", str(n))
-        bd.text(SB, nm, 106.3, p_[1], 1.0, TH, hj="left", mirror=True)
+        bd.text(SB, nm, 107.0 if n % 2 else 111.0, p_[1], 1.0, TH, hj="left", mirror=True)
+
+# ================================================================== reference designators on the top silk, where they fit
+def bbox_mm(item):
+    bb = item.BBox() if isinstance(item, pcbnew.SHAPE_POLY_SET) else item.GetBoundingBox()
+    return (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+
+
+def overlap(a, b_, gap=0.0):
+    return not (a[2] + gap <= b_[0] or b_[2] + gap <= a[0] or a[3] + gap <= b_[1] or b_[3] + gap <= a[1])
+
+
+PADS = []
+for fp in b.GetFootprints():
+    for p_ in fp.Pads():
+        if p_.IsOnLayer(F) or p_.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+            PADS.append(bbox_mm(p_))
+SILK = [bbox_mm(t) for t in b.GetDrawings() if t.GetClass() == "PCB_TEXT" and t.GetLayer() == S]
+FPSILK = {}
+for fp in b.GetFootprints():
+    FPSILK[fp.GetReference()] = [bbox_mm(g) for g in fp.GraphicalItems() if g.GetLayer() == S]
+REF_FREE = []                                    # refs that found no place (they are on F.Fab and the assembly PDF)
+
+
+def _fits(bb, ref):
+    if bb[0] < BX0 + 0.4 or bb[1] < BY0 + 0.4 or bb[2] > BX1 - 0.4 or bb[3] > BY1 - 0.4:
+        return False
+    if any(overlap(bb, pb, 0.15) for pb in PADS):
+        return False
+    if any(overlap(bb, sb, 0.15) for sb in SILK):
+        return False
+    if any(overlap(bb, g, 0.1) for r_, gs in FPSILK.items() if r_ != ref for g in gs):
+        return False
+    if any(math.hypot(max(bb[0] - hx, 0, hx - bb[2]), max(bb[1] - hy, 0, hy - bb[3])) < 1.4 for hx, hy in HOLES):
+        return False
+    return True
+
+
+def try_ref(ref):
+    fp = bd.fps[ref]
+    cy_ = fp.GetCourtyard(F)
+    x0, y0, x1, y1 = bbox_mm(cy_) if cy_.OutlineCount() else bbox_mm(fp)
+    cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
+    cands = [((cx, y0 - 0.55), "center"), ((cx, y1 + 0.55), "center"), ((x0 - 0.15, cyy), "right"),
+             ((x1 + 0.15, cyy), "left"), ((x0, y0 - 0.55), "left"), ((x1, y0 - 0.55), "right"),
+             ((x0, y1 + 0.55), "left"), ((x1, y1 + 0.55), "right"),
+             ((cx, y0 - 0.8), "center"), ((cx, y1 + 0.8), "center")]
+    # rotated (reading upward) above / below the part, for parts packed side by side in a row
+    for yy in (y1 + 0.2, y0 - 0.2):
+        cands.append(((cx, yy), "rot"))
+    t = bd.text(S, ref, 0, 0, 0.8, TH, width=0.75)
+    for (x, y), hj in cands:
+        if hj == "rot":
+            t.SetTextAngleDegrees(90)
+            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT if y > cyy else pcbnew.GR_TEXT_H_ALIGN_LEFT)
+            t.SetPosition(P(x, y))
+            bb = bbox_mm(t)
+            if not _fits(bb, ref):
+                continue
+            SILK.append(bb)
+            return True
+        t.SetTextAngleDegrees(0)
+        t.SetPosition(P(x, y))
+        t.SetHorizJustify({"left": pcbnew.GR_TEXT_H_ALIGN_LEFT, "right": pcbnew.GR_TEXT_H_ALIGN_RIGHT,
+                           "center": pcbnew.GR_TEXT_H_ALIGN_CENTER}[hj])
+        bb = bbox_mm(t)
+        if not _fits(bb, ref):
+            continue
+        SILK.append(bb)
+        return True
+    b.Remove(t)
+    REF_FREE.append(ref)
+    return False
+
+
+gl = bd.text(S, "R11-R14", 147.2, (LEDY["D4"] + LEDY["D3"]) / 2, 0.8, TH, angle=90, width=0.75)
+SILK.append(bbox_mm(gl))
+ORDER = ["U1", "U2", "J1", "J2", "J3", "C6", "C5", "C4", "C3", "C2", "R15", "R16", "F1", "FB1", "C1", "C7", "C8",
+         "C9", "R1", "R10", "R17", "D1", "JP1", "JP2"]
+for ref in ORDER:
+    if ref in bd.fps:
+        try_ref(ref)
+print("refs without a silk place:", REF_FREE)
+TEXTBB = SILK + [bbox_mm(t) for t in b.GetDrawings() if t.GetClass() == "PCB_TEXT" and t.GetLayer() == SB]
 
 # ================================================================== title block, aux origin
 tb = b.GetTitleBlock()
@@ -413,6 +518,11 @@ tb.SetTitle(LABEL); tb.SetRevision("A01"); tb.SetDate("2026-12-18")
 tb.SetComment(0, "CP2105 USB to dual UART, Pixhawk TELEM pinout. Generated by tools/gen_pcb.py")
 b.SetTitleBlock(tb)
 b.GetDesignSettings().SetAuxOrigin(P(BX0, BY1))
+po = b.GetPlotOptions()
+po.SetUseGerberProtelExtensions(True)
+po.SetSubtractMaskFromSilk(True)
+po.SetOutputDirectory("fab/gerbers/")
+b.SetPlotOptions(po)
 
 # ================================================================== GND stitching on a grid, where free
 def blocked(x, y):
@@ -423,6 +533,9 @@ def blocked(x, y):
             return True
     for vx, vy, vd in bd.vias:
         if math.hypot(x - vx, y - vy) < 1.3:
+            return True
+    for sb in TEXTBB:
+        if sb[0] - 0.45 <= x <= sb[2] + 0.45 and sb[1] - 0.45 <= y <= sb[3] + 0.45:
             return True
     pt = P(x, y)
     for fp in b.GetFootprints():
