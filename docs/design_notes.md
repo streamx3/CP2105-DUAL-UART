@@ -97,7 +97,7 @@ USB VBUS ─ U2 VBUS clamp
 - Only the port 5 V goes through F1. F1 protects the cable, the GH contacts and the host port; it does **not** keep the CP2105 running. During a short, or a hot-plug of a target with tens of µF on its 5 V, +5V is pulled down through F1's ~0.1 Ω. The CP2105 then resets and both ports re-enumerate. Plug targets in before USB. A current-limited load switch (AP22802 / TPS2553 class) in place of F1 would keep the chip up; that is a possible rev B change.
 - F1 (MF-PSMF110X-2): 1.10 A hold / 2.20 A trip at 23 °C, R1max 0.21 Ω, so about 0.2 V drop at 1 A. Hold current derates to 0.75 A at 60 °C. MF-PSMF075X-2 (0.75 A / 1.5 A) uses the same footprint if you want the trip current under the GH contact rating (1 A per contact).
 - Budget: a USB 2.0 host guarantees 500 mA, and a USB-C host at default power (Rd only) the same. Many laptop ports deliver more. The CP2105 descriptor says 100 mA until it is reprogrammed (§5).
-- **JP1 / JP2** sit beside pin 1 of their port, between its "5V" pin name and the port name (UART0 / UART1), and connect straight to that pin. They are KiCad "bridged" solder jumpers: two pads joined by a copper bridge on the top layer, under mask. Cut the bridge with a scalpel to stop 5 V reaching that port's pin 1. Bridge the pads with solder to restore it.
+- **JP1 / JP2** sit beside pin 1 of their port, between its "5V" pin name and the port name (UART0 / UART1), and connect straight to that pin. They are KiCad "bridged" solder jumpers: two pads joined by a 0.6 mm copper bridge across a 0.3 mm gap, all in one mask opening, so the bridge is bare (ENIG) and visible. Cut across the bridge between the pads with a scalpel to stop 5 V reaching that port's pin 1. Bridge the pads with solder to restore it.
 - Port 5 V runs on L1 and L4 (1 oz) and on L3 (0.5 oz, so 1.0 mm wide there), with two vias wherever it changes layer. The USB-C VBUS reaches FB1 through two vias.
 - **Cut the jumper whenever the port is wired pin-1-to-pin-1 to a flight controller's TELEM port.** The Pixhawk 6X TELEM 5 V comes from a TI BQ24315 that passes reverse current with no limit (SLUS817A p.15). With the jumper closed, the USB host and the FC's 5 V rail would be paralleled. If the FC is off, the host would power the whole FC through the adapter.
 
@@ -135,12 +135,17 @@ JLC04161H-7628, JLCPCB's default 4-layer 1.6 mm build, at no extra cost: 35 µm 
   - UART0 (ECI): TX stays on L1, RX hops on L4, CTS and RTS hop on L3.
   - UART1 (SCI): CTS and RTS stay on L1, RX hops on L4, TX on L3.
   - Each hop has its two vias next to the chip and next to the 51 Ω resistor.
-- **Power traces:** 0.5 mm. Power vias are 0.3/0.6 mm, signal vias 0.3/0.45 mm (JLC's no-cost sizes). Paired power vias sit on one straight line with the track they carry.
+- **Power traces:** port 5 V 0.5 mm on L1, 0.7 mm on L4, 1.0 mm on L3 (0.5 oz); VBUS 0.5 mm on L1 and 0.8 mm into FB1 on L3 (0.5 mm for the second USB-C VBUS pad, 0.3-0.4 mm to U2 pin 5 and C9); +5V and +3V3 0.4-0.5 mm.
+- **Vias** (0.3 mm drill, JLC's no-cost size): power 0.6 mm; signal 0.45 mm, also for two low-current taps (+3V3 at R1, VBUS at U2 pin 5); GND 0.5 mm beside small pads and 0.6 mm elsewhere. A pair of power vias is joined by one straight track on each layer it serves, and the feeds meet the pair at 90°.
+- **+5V_OUT to JP1** runs 0.7 mm on L4 down the left side and along the bottom (about 43 mm). Every shorter path crosses the CP2105's hop zone: +3V3 and +5V on L4, the ECI CTS/RTS and LED hops on L3.
+- **LED lines** drop into each cathode from above, along the gaps between the LED names, so no name is printed over copper.
+- **CP2105 pins:** tracks are no wider than the pin (0.25 mm) for the first 0.3 mm out of it.
+- **L2 under the USB vias:** the four D+/D- crossing vias' antipads merge into a void of about 1.2 × 2 mm in the GND plane under the pair. That is irrelevant at 12 Mb/s.
 - **Geometry:** a track meets a pad along the pad's axis or square to its side, and branches leave at 90° or 180°: no acute angle anywhere (acid traps, and the wedges between a slanted track and a pad edge). The CP2105 pins go straight out into their vias (staggered 0.6 mm where they are neighbours). `tools/check_geometry.py` checks every junction and pad entry on every copper layer, which KiCad's DRC does not.
 
 ### 6.3 Vias and pads (JLCPCB)
 
-JLCPCB plugs 4-layer vias with solder mask by default, and plugged vias must stay ≥ 0.35 mm from any mask opening. A `.kicad_dru` rule enforces 0.35 mm physical clearance from every via to every pad. So no via sits in a pad, including the CP2105 exposed pad: that pad is "GND (optional)" and joins pin 2, which has its own GND via. GND pads take thermal reliefs (0.25 mm gap, 0.3-0.4 mm spokes) for hand soldering, except U1's exposed pad.
+JLCPCB plugs 4-layer vias with solder mask by default, and plugged vias must stay ≥ 0.35 mm from any mask opening. A `.kicad_dru` rule enforces 0.35 mm physical clearance from every via to every pad. So no via sits in a pad, including the CP2105 exposed pad: that pad is "GND (optional)" and joins pin 2, which has its own GND via. GND pads take thermal reliefs (0.25 mm gap, 0.3-0.4 mm spokes) for hand soldering, U1's GND pin 2 included. Only U1's exposed pad (pad 25) joins the pour solid.
 
 ### 6.4 Silkscreen
 
@@ -152,8 +157,12 @@ a 0.15 mm stroke. The board label is 0.85 mm wide.
   port's 5 V jumper, then its name (UART1 right of J3, UART0 left of J2).
 - **Other:** board label, PWR over the power LED, TX1/RX1/TX0/RX0 left of the activity LEDs; on the GH4 board
   VBUS/D-/D+/GND behind J1's pads.
-- No reference designators and no group labels: they are on F.Fab, and `fab/<board>-assembly-top.pdf` (4×) shows
+- No reference designators and no group labels: they are on F.Fab, and `fab/<board>-assembly-top.pdf` (3.5×) shows
   every part with its designator for hand assembly. Nothing on the bottom.
+- Silk over copper (all under mask, so it prints normally): the TX/RX/CTS/RTS names sit over their own pin's trace.
+  On a 1.25 mm pitch with the trace in the middle of each column there is no free gap, and their ink is 0.2 mm apart.
+  The GH4 input names likewise sit over the traces leaving J1's pads. The GH footprint's pin-1 tick crosses the 5 V
+  trace to the jumper. The LED names and port names are clear of copper.
 
 ## 7. Fabrication
 
@@ -164,7 +173,8 @@ a 0.15 mm stroke. The board label is 0.85 mm wide.
 - The zip for upload.
 - A BOM (MPN, LCSC, Spec).
 - A pick-and-place file, only for a possible JLC assembly later.
-- An assembly drawing (`<board>-assembly-top.pdf`, 4×, every designator).
+- An assembly drawing (`<board>-assembly-top.pdf`, 3.5× on A4): every part's fab outline with its designator, sized to fit inside the body (0.3 mm on an 0402), and the outline. No silk on it, so nothing strikes through the small designators.
+- An order sheet (`<board>-jlcpcb-order.txt`): the file to upload and the order-form choices below.
 
 The boards' saved plot settings also use Protel extensions and subtract mask from silk, so a plot from the KiCad GUI matches.
 
@@ -177,6 +187,7 @@ JLCPCB order:
 | Layer stackup | JLC04161H-7628 (or "no requirement", the same build) |
 | Surface finish | ENIG recommended (flat pads for the 0.5 mm QFN and USB-C pins) |
 | Via covering | plugged (the 4-layer default) |
+| Mark on PCB | Remove Mark (keeps JLCPCB's order number off the silkscreen, as on the owner's other boards) |
 | Min via | 0.3 mm (no extra cost) |
 | Impedance control | not needed |
 
@@ -239,7 +250,7 @@ After the first layout, four independent reviewers checked the design: electrica
 | No designators on the silk of a hand-assembled board, no assembly drawing | major | Designators added (0.8 mm, auto-placed), group labels for the resistor rows, assembly PDF in `make_fab.sh`. **Superseded by §13:** designators and group labels removed, assembly PDF kept |
 | Port 5 V on the 0.5 oz inner layer at 0.5 mm, single vias at layer changes; VBUS to FB1 through one via | minor | 1.0 mm on L3, 0.7 mm on L4, two vias at every change; VBUS L3 0.8 mm into two vias at FB1 |
 | No capacitor at U2's VBUS pin (ST Fig. 17) | minor | C9 100 nF at the pin |
-| Bottom pin names 0.1 mm apart | minor | odd/even staggered |
+| Bottom pin names 0.1 mm apart | minor | odd/even staggered. **Superseded by §13:** pin names moved to the top, in one row with a 0.2 mm ink gap (§6.4) |
 | LED names touching the LED polarity bars; text over stitching vias | minor | names moved 0.3 mm left; stitching kept clear of all text |
 | "5V0"/"5V1" reads as 5.0 V / 5.1 V | minor | renamed "U0 5V" / "U1 5V". **Superseded by §13:** no jumper names; each jumper sits by its port's 5V pin |
 | J1 BOM row mixed the Kosmodrom MPN with the HRO LCSC number | minor | MPN Kosmodrom, no LCSC; HRO + C165948 in the new "Alternate" column |
@@ -259,7 +270,34 @@ The owner's review of the first layout, and what changed:
 |---|---|
 | Designators and the "R2-R5" / "R9-R6" / "R11-R14" labels are clutter, while the JST pinouts were missing from the top | All designators and group labels removed (F.Fab and the assembly PDF keep them). The pin names went to the top, directly behind each GH 6P's pads; the board grew from 28 to 32 mm for them. Bottom silk removed |
 | "U1 5V" / "U0 5V" is confusing (U1 is the CP2105) | No jumper names. Each jumper sits beside pin 1 of its port, next to that pin's "5V", with the port name next to it |
-| Two +5V_OUT vias joined at an acute angle at JP1 (acid trap) | All paired vias now sit in line with their track. Every junction and pad entry was redone at 90° / 180° or along the pad axis (C1-F1, C3/C2/REGIN, C6/+3V3, VPP/C7, CC1/CC2, the CP2105 pins, shell RC, VBUS on L3). `tools/check_geometry.py` added; it found 27 such spots in the first layout and finds 0 now |
+| Two +5V_OUT vias joined at an acute angle at JP1 (acid trap) | Each power via pair is now joined by one straight track per layer, fed at 90° (§6.2). Every junction and pad entry was redone at 90° / 180° or along the pad axis (C1-F1, C3/C2/REGIN, C6/+3V3, VPP/C7, CC1/CC2, the CP2105 pins, shell RC, VBUS on L3). `tools/check_geometry.py` added; it found 27 such spots in the first layout and finds 0 now |
 | USB-C D+ looped around the D- vias under the connector: not how a pair is matched | Redone (§6.2): B7/B6 cross on L4 through vias right behind the pad row; A6/A7 run straight on as the pair |
-| Port 5 V trace and GND via under the GH silk bracket (found while checking the above) | Moved onto the inner half of the pin pads, clear of the bracket |
+| Port 5 V trace and GND via under the GH silk bracket (found while checking the above) | Both moved onto the inner half of the pin pads, clear of the bracket's long edge; the footprint's pin-1 tick still crosses the 5 V trace (§6.4) |
 | The USB-C project's root sheet pointed at the template's schematic (KiCad fixed it on open) | `make_projects.py` now writes the right sheet, as KiCad does |
+
+An independent review of that rework then found the following (all checked against the board geometry):
+
+| Finding | Action |
+|---|---|
+| §13 claimed the 5 V trace was clear of the GH silk; the pin-1 tick still crosses it | Wording corrected. The tick stays (it is the connector's pin-1 mark, silk over mask) |
+| LED names printed over their own traces; the UART1 LED vias 0.15 mm from the names | All four LED lines rerouted into the cathodes from above, in the gaps between the names; the UART1 LED vias moved clear |
+| Pin names over their traces and 0.2 mm apart; the GH4 input names over their traces | Kept: structural on a 1.25 mm pitch (§6.4) |
+| The JP1/JP2 via pairs are fed at 90°, not "in line" as the notes said | Wording corrected (§6.2); no acute angle |
+| Tracks wider than the CP2105's 0.25 mm pins (+3V3 0.4, +5V 0.3) | Necked to 0.25 mm for the first 0.3 mm |
+| J2's mounting tabs had no via while J3's had | J2's tabs get a via each, as J3's |
+| Long +5V_OUT route to JP1 | Kept; reason in §6.2 |
+| L2 void under the USB-C D+/D- vias | Kept; irrelevant at 12 Mb/s (§6.2) |
+
+A three-lens verification (copper and manufacturability, silkscreen and usability, docs and fab outputs), with each
+finding then checked by a separate agent trying to refute it, added:
+
+| Finding | Action |
+|---|---|
+| Fab outputs older than the boards | Regenerated; README's regenerate block now ends with `make_fab.sh` |
+| 0402 designators unreadable in the assembly PDF (0.6 mm text in a 0.5 mm body, silk marks striking through) | Each fab designator sized to its body (0.3 mm on 0402); the drawing plots F.Fab and the outline only, at 3.5× so it clears the title block |
+| U1 pin 2 flooded solid: the relief rule exempted all of U1 | Rule now exempts only pad 25 (the exposed pad); pin 2 gets reliefs |
+| USB-C B-row crossing tracks 0.2 mm while the pair is 0.24 mm | 0.24 mm |
+| §4 said the jumper bridge is under mask; it is bare | Corrected |
+| §6.2 sizes, a stale §12 row and §13 row 3 out of date | Corrected |
+| No "Mark on PCB" setting: JLCPCB's order number could land on the pin names | "Remove Mark" in §7 and in each board's order sheet |
+| L3 VBUS run 0.8 mm (refuted: documented choice, about 5 mΩ); GND pour under the USB-C shell (refuted: not a rule here, harmless) | Kept |

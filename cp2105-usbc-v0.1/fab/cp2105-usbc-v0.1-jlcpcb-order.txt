@@ -1,0 +1,23 @@
+JLCPCB order sheet for cp2105-usbc-v0.1 (CP2105-DUAL-UART-C-rA01), bare PCB. Written by tools/make_fab.sh; edit it there.
+
+FILES TO UPLOAD
+  PCB:  cp2105-usbc-v0.1-gerbers.zip   (Gerber X2 with Protel extensions, Excellon mm, PTH and NPTH separate)
+
+PCB ORDER FORM
+  Base material      FR-4, 4 layers, 1.6 mm, green, 1 oz outer / 0.5 oz inner copper
+  Delivery format    Single PCB (routed outline; no panel, no V-cut: copper is 0.3 mm from the edge)
+  Specify stackup    JLC04161H-7628, or "no requirement" (the same build); nothing is impedance controlled
+  Surface finish     ENIG (flat pads for the 0.5 mm QFN and the USB-C pins)
+  Via covering       Plugged (the 4-layer default)
+  Min via hole       0.3 mm (no extra cost)
+  Mark on PCB        Remove Mark (keeps JLCPCB's order number off the silkscreen)
+  Confirm production file   Yes
+  Everything else    default
+
+REMARK (paste into "PCB Remark")
+  Single pieces with a routed outline. If rails or a panel are added: mouse bites only, no V-cut.
+  Keep the solder mask openings 1:1 as in the files.
+
+CHECK in the production file
+  The four GH ports' pin names and UART0/UART1 on the top silkscreen are intact (no order number on them).
+  The solder jumpers JP1/JP2 show bare copper between their pads (one mask opening each).

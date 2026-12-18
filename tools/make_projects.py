@@ -40,11 +40,12 @@ DRU = """(version 1)
   (condition "A.Type == 'Via' && B.Type == 'Pad'")
   (constraint physical_clearance (min 0.35mm)))
 
-# Thermal reliefs on every GND pad except U1's exposed pad: the boards are hand soldered, and small pads flooded
-# into four GND layers will not wet with an iron (and tombstone in reflow). U1 EP and the USB-C shell stay solid.
+# Thermal reliefs on every GND pad except U1's exposed pad (pad 25): the boards are hand soldered, and small pads
+# flooded into four GND layers will not wet with an iron (and tombstone in reflow). U1's GND pin 2 gets reliefs like
+# every other pin; the exposed pad stays solid. J1 has its own rule below.
 # memberOfFootprint() is required: A.Parent.Reference does not match pads in KiCad 10 (adapter-pcbs handover).
 (rule "gnd_pad_reliefs"
-  (condition "A.Type == 'Pad' && A.NetName == 'GND' && !A.memberOfFootprint('U1') && !A.memberOfFootprint('J1')")
+  (condition "A.Type == 'Pad' && A.NetName == 'GND' && !(A.memberOfFootprint('U1') && A.Pad_Number == '25') && !A.memberOfFootprint('J1')")
   (constraint zone_connection thermal_reliefs)
   (constraint thermal_relief_gap (min 0.25mm))
   (constraint thermal_spoke_width (min 0.3mm)))

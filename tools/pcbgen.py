@@ -81,6 +81,14 @@ class Board:
     def place(self, ref, x, y, rot=0, side=F, ref_silk=None, ref_size=0.8):
         c = self.comps[ref]
         fp = self.load_fp(c["fp"])
+        # the part's body on the fab layer, measured before the footprint is placed (library orientation)
+        fab0 = pcbnew.F_Fab
+        body = None
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == fab0 and g.GetClass() != "PCB_TEXT":
+                bb = g.GetBoundingBox()
+                e = (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+                body = e if body is None else (min(body[0], e[0]), min(body[1], e[1]), max(body[2], e[2]), max(body[3], e[3]))
         fp.SetReference(ref)
         fp.SetValue(c["value"])
         fp.SetPath(pcbnew.KIID_PATH("/" + c["tstamp"]))
@@ -133,9 +141,15 @@ class Board:
             # footprint differ from its library; DRC does not compare text sizes.)
             own = [g for g in fp.GraphicalItems()
                    if g.GetClass() == "PCB_TEXT" and g.GetText() == "${REFERENCE}" and g.GetLayer() == fab]
+            # as large as fits inside the body outline: 0.6 mm at most, 0.6x the body's short side, and the whole
+            # designator within 0.85 of the long side (about 0.84 x height per character); an 0402 gets 0.3 mm
+            h = 0.6
+            if body is not None:
+                w_, l_ = sorted((body[2] - body[0], body[3] - body[1]))
+                h = min(0.6, 0.6 * w_, 0.85 * l_ / (0.84 * len(ref)))
             for g in own:
-                g.SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
-                g.SetTextThickness(mm(0.1))
+                g.SetTextSize(pcbnew.VECTOR2I(mm(h), mm(h)))
+                g.SetTextThickness(mm(max(0.05, round(0.15 * h, 3))))
             if own:
                 r.SetVisible(False)
         fp.Value().SetVisible(False)

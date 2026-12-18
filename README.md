@@ -22,5 +22,8 @@ python3 tools/make_projects.py && python3 tools/make_lib.py && python3 tools/gen
 KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
 $KPY tools/gen_pcb.py usbc && $KPY tools/gen_pcb.py gh4
 $KPY tools/check_geometry.py cp2105-usbc-v0.1/cp2105-usbc-v0.1.kicad_pcb   # acute angles, pad entries (beyond DRC)
+$KPY tools/check_geometry.py cp2105-gh4-v0.1/cp2105-gh4-v0.1.kicad_pcb
+sh tools/make_fab.sh cp2105-usbc-v0.1 cp2105-gh4-v0.1   # always after the last board change: fab/ is committed
 ```
+JLCPCB: upload `<board>/fab/<board>-gerbers.zip` and set the order form as in `<board>/fab/<board>-jlcpcb-order.txt`.
 Once a board has been edited by hand in KiCad, edit it there and do not rerun the generators.

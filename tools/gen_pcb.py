@@ -162,10 +162,10 @@ if VARIANT == "usbc":
     XN, XP = 108.85, 109.55
     VS("USB_D_N", XN, Y["DNb"]); VS("USB_D_N", XN, Y["DNa"])
     VS("USB_D_P", XP, Y["DPb"]); VS("USB_D_P", XP, Y["DPa"])
-    T("USB_D_N", [(JX, Y["DNb"]), (XN, Y["DNb"])], 0.2)
-    T("USB_D_N", [(XN, Y["DNb"]), (XN, Y["DNa"])], 0.2, L4)
-    T("USB_D_P", [(JX, Y["DPb"]), (XP, Y["DPb"])], 0.2)
-    T("USB_D_P", [(XP, Y["DPb"]), (XP, Y["DPa"])], 0.2, L4)
+    T("USB_D_N", [(JX, Y["DNb"]), (XN, Y["DNb"])], W_USB)
+    T("USB_D_N", [(XN, Y["DNb"]), (XN, Y["DNa"])], W_USB, L4)
+    T("USB_D_P", [(JX, Y["DPb"]), (XP, Y["DPb"])], W_USB)
+    T("USB_D_P", [(XP, Y["DPb"]), (XP, Y["DPa"])], W_USB, L4)
     # the pair to U2 (D+ pin 1 on top, D- pin 3 at the bottom), splitting symmetrically around U2's GND via
     p1, p3 = pad("U2", "1"), pad("U2", "3")
     T("USB_D_P", [(JX, Y["DPa"]), (XP, Y["DPa"]), (111.0, Y["DPa"]), (111.7, p1[1]), p1], W_USB)
@@ -304,7 +304,9 @@ T("+5V_UART0", [(j2p1[0], YB), (jp1b[0] + 0.2, YB), (jp1b[0], YB - 0.2), jp1b], 
 T("+3V3", [U(5), U(6)], 0.25)
 c6a, c5a, c4a = pad("C6", "1"), pad("C5", "1"), pad("C4", "1")
 V33 = (118.6, U(6)[1])
-T("+3V3", [U(6), (c6a[0], U(6)[1]), c6a], 0.4)
+NECK6 = (U(6)[0] - 0.7, U(6)[1])                 # 0.25 mm (the pin's width) until 0.3 mm past the pad
+T("+3V3", [U(6), NECK6], 0.25)
+T("+3V3", [NECK6, (c6a[0], U(6)[1]), c6a], 0.4)
 T("+3V3", [(c6a[0], U(6)[1]), V33], 0.4)
 T("+3V3", [c4a, c5a, c6a], 0.4)
 VP("+3V3", *V33)
@@ -322,8 +324,8 @@ T("GND", [U(2), (121.3, U(2)[1]), (121.0, 112.95), (121.0, 112.5)], 0.25)
 # C3's left side round to C2 and V5
 c3a, c3b, c2b = pad("C3", "1"), pad("C3", "2"), pad("C2", "2")
 TEE = (U(7)[0], 116.7)
-T("+5V", [U(8), (U(8)[0], TEE[1]), TEE], 0.3)
-T("+5V", [U(7), TEE], 0.3)
+T("+5V", [U(8), (U(8)[0], TEE[1]), TEE], 0.25)    # the pins' width up to the tee, 0.4 mm on
+T("+5V", [U(7), TEE], 0.25)
 T("+5V", [TEE, (TEE[0], c3a[1]), c3a], 0.4)
 T("+5V", [c3a, (120.4, c3a[1]), (120.4, c2a[1]), c2a], 0.4)
 T("+5V", [(120.4, c2a[1]), V5], 0.4)
@@ -385,23 +387,27 @@ for rref, pn in (("R6", "2"), ("R7", "3"), ("R8", "4"), ("R9", "5")):
     T(bd.net_of(rref, "2"), [rp, jp], W_SIG)
 
 # ================================================================== LEDs
-# UART0 LEDs (pins 15 TX0, 14 RX0) on L1 to D2 / D3
+# Every LED line drops into its cathode pad from above, along the gap between two LED names, so no name is printed
+# over copper. UART0 LEDs (pins 15 TX0, 14 RX0) on L1 all the way.
 d2k, d3k, d4k, d5k = pad("D2", "1"), pad("D3", "1"), pad("D4", "1"), pad("D5", "1")
-T("LED_TX0", [U(15), (133.7, U(15)[1]), (135.85, d2k[1]), d2k], W_SIG)
-T("LED_RX0", [U(14), (133.2, U(14)[1]), (136.85, d3k[1]), d3k], W_SIG)
-# UART1 LEDs (pins 24 TX1, 23 RX1): straight up into vias, over the top on L3, down to D4 / D5
+KX = d4k[0]                                      # the cathodes' column
+LANE = {"D5": (d4k[1] + d5k[1]) / 2, "D2": (d5k[1] + d2k[1]) / 2, "D3": (d2k[1] + d3k[1]) / 2}
+T("LED_TX0", [U(15), (133.7, U(15)[1]), (133.7 + LANE["D2"] - U(15)[1], LANE["D2"]), (KX, LANE["D2"]), d2k], W_SIG)
+T("LED_RX0", [U(14), (133.2, U(14)[1]), (133.2 + LANE["D3"] - U(14)[1], LANE["D3"]), (KX, LANE["D3"]), d3k], W_SIG)
+# UART1 LEDs (pins 24 TX1, 23 RX1): straight up into vias, over the top on L3, down beside the LED names into vias
 tx1x, rx1x = U(24)[0], U(23)[0]
 VS("LED_TX1", tx1x, 110.2)
 T("LED_TX1", [U(24), (tx1x, 110.2)], W_SIG)
 VS("LED_RX1", rx1x, 110.85)
 T("LED_RX1", [U(23), (rx1x, 110.85)], W_SIG)
-# the vias sit between the LED rows, clear of the TX1/RX1 names printed left of the LEDs
-VS("LED_TX1", 138.4, d4k[1] - 0.95)
-VS("LED_RX1", 137.6, d5k[1] - 0.95)
-T("LED_TX1", [(tx1x, 110.2), (tx1x, 107.8), (138.4, 107.8), (138.4, d4k[1] - 0.95)], W_SIG, L3)
-T("LED_RX1", [(rx1x, 110.85), (rx1x, 108.5), (137.6, 108.5), (137.6, d5k[1] - 0.95)], W_SIG, L3)
-T("LED_TX1", [(138.4, d4k[1] - 0.95), (139.35, d4k[1]), d4k], W_SIG)
-T("LED_RX1", [(137.6, d5k[1] - 0.95), (138.55, d5k[1]), d5k], W_SIG)
+TX1V = (KX, d4k[1] - 1.4)                        # above D4's cathode
+RX1V = (136.6, LANE["D5"])                       # left of the RX1/TX1 names, on D5's lane
+VS("LED_TX1", *TX1V)
+VS("LED_RX1", *RX1V)
+T("LED_TX1", [(tx1x, 110.2), (tx1x, 107.8), (KX, 107.8), TX1V], W_SIG, L3)
+T("LED_RX1", [(rx1x, 110.85), (rx1x, 108.5), (RX1V[0], 108.5), RX1V], W_SIG, L3)
+T("LED_TX1", [TX1V, d4k], W_SIG)
+T("LED_RX1", [RX1V, (KX, LANE["D5"]), d5k], W_SIG)
 # anodes to their resistors; resistor pin 1 on a +3V3 bus at the right edge, fed from the L4 trunk
 for d, rr in LEDRES.items():
     T(bd.net_of(d, "2"), [pad(d, "2"), pad(rr, "2")], 0.3)
@@ -412,8 +418,8 @@ T("+3V3", [(bus_x, V33[1]), (146.4, V33[1])], 0.4)
 T("+3V3", [(123.2, V33[1]), (146.4, V33[1])], 0.4, L4)
 
 # ================================================================== GND at the connectors
-# pin 6 out of its side to a via beside the pin row (level with the 5 V exit, clear of the silk bracket);
-# the J3 tabs to a via each
+# pin 6 out of its side to a via beside the pin row (level with the 5 V exit, clear of the silk bracket's long edge);
+# each mounting tab to a via
 j3g, j2g = pad("J3", "6"), pad("J2", "6")
 VG(j3g[0] - 1.075, YT)
 T("GND", [(j3g[0], YT), (j3g[0] - 1.075, YT)], 0.4)
@@ -422,6 +428,9 @@ T("GND", [(j2g[0], YB), (j2g[0] + 1.075, YB)], 0.4)
 for mp in bd.pads("J3", "MP"):
     VG(mp[0], mp[1] + 2.05)
     T("GND", [mp, (mp[0], mp[1] + 2.05)], 0.4)
+for mp in bd.pads("J2", "MP"):
+    VG(mp[0], mp[1] - 2.05)
+    T("GND", [mp, (mp[0], mp[1] - 2.05)], 0.4)
 
 # ================================================================== zones, keep-outs
 full = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
