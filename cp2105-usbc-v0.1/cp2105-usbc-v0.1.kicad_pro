@@ -591,7 +591,7 @@
       "version": 5
     },
     "net_colors": {},
-    "netclass_assignments": null,
+    "netclass_assignments": {},
     "netclass_patterns": [
       {
         "netclass": "Power",
@@ -747,8 +747,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "16607-fpv-v0.1.kicad_sch",
-        "name": "16607-fpv-v0.1",
+        "filename": "cp2105-usbc-v0.1.kicad_sch",
+        "name": "cp2105-usbc-v0.1",
         "uuid": "0922ea51-ff53-5bd2-9a68-829241b0b3c2"
       }
     ],

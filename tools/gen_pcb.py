@@ -3,14 +3,20 @@
   KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
   $KPY tools/gen_pcb.py usbc|gh4 [--place-only]
 
-Board: 48 x 28 mm, 4 layers 1.6 mm (JLC04161H-7628), M2 holes 2.75 mm in from each corner.
+Board: 48 x 32 mm, 4 layers 1.6 mm (JLC04161H-7628), M2 holes 2.75 mm in from each corner.
   left edge   : J1, USB-C (uartc's land, body 0.17 mm over the edge) or JST GH 4P side entry
   top edge    : J3 = UART1 (CP2105 SCI, USB interface 1), JST GH 6P side entry
   bottom edge : J2 = UART0 (CP2105 ECI, USB interface 0)
+  behind each GH 6P: a strip with the pin names, then its 51R row; the port's 5 V jumper and name beside pin 1
   top left    : input power (FB1, C1, F1) and the PWR LED
   right end   : activity LEDs TX1, RX1, TX0, RX0
 Layers: L1 parts and most routing; L2 solid GND; L3 the SCI TX, ECI CTS/RTS and UART1-LED hops plus +5V_OUT to JP2
-and VBUS; L4 the RX hops, +5V, +3V3, +5V_OUT to JP1 and the USB-C D- link. GND pour on L1/L3/L4 where free.
+and VBUS; L4 the RX hops, +5V, +3V3, +5V_OUT to JP1 and the USB D+/D- crossings. GND pour on L1/L3/L4 where free.
+USB-C D+/D-: A6/A7 run straight on as the pair; B7 and B6 each drop into a via right behind the pad row, cross the
+other line on L4 and rise into a via on their own line (nothing under the connector body).
+Silkscreen (top only): board name, PWR, TX1/RX1/TX0/RX0, the GH 6P pin names (5V TX RX CTS RTS GND) in a strip behind
+the pads, and beside pin 1 of each port its 5 V jumper and the port name. Designators are on F.Fab only.
+Geometry is checked beyond DRC by tools/check_geometry.py (no acute junctions, tracks meet pads square).
 The CP2105's pin order around the package (CTS, RTS, RX, TX) runs against the TELEM order (TX, RX, CTS, RTS), so
 every port needs crossings whatever the placement; they are done with 0.3/0.45 mm vias into L3/L4.
 Vias: 0.3 mm drill (JLC's no-cost size), tented; JLC plugs 4-layer vias with mask, so every via is kept >= 0.35 mm
@@ -34,9 +40,9 @@ PDIR = os.path.join(REPO, PRJ)
 OUT = os.path.join(PDIR, PRJ + ".kicad_pcb")
 SCH = os.path.join(PDIR, PRJ + ".kicad_sch")
 
-BX0, BY0, BX1, BY1 = 100.0, 100.0, 148.0, 128.0
+BX0, BY0, BX1, BY1 = 100.0, 98.0, 148.0, 130.0
 CY = 114.0
-HOLES = [(102.75, 102.75), (145.25, 102.75), (102.75, 125.25), (145.25, 125.25)]
+HOLES = [(BX0 + 2.75, BY0 + 2.75), (BX1 - 2.75, BY0 + 2.75), (BX0 + 2.75, BY1 - 2.75), (BX1 - 2.75, BY1 - 2.75)]
 KEEP_R = 2.5                                    # M2 washer (5 mm) on bare laminate, outer layers
 L3, L4 = IN2, B                                 # In2.Cu, B.Cu
 
@@ -64,7 +70,11 @@ def VG(x, y):
 UX, UY = 124.0, CY                               # U1 CP2105
 X23 = 133.5                                      # J2 / J3 centre x
 J3Y, J2Y = BY0 + 3.0, BY1 - 3.0                  # GH 6P origins: MP tabs 0.3 mm inside the edge
-RT, RB = BY0 + 7.7, BY1 - 7.7                    # 51R rows (top: R6-R9, bottom: R2-R5)
+# 0.25 mm, a 2.55 mm pin-name strip ("GND" at 0.9 mm reading upward), 0.25 mm, then the 51R pads
+RT, RB = BY0 + 9.7, BY1 - 9.7                    # 51R rows (top: R6-R9, bottom: R2-R5)
+LBL_T, LBL_B = J3Y + 2.95, J2Y - 2.95            # pin-name strip edges at the connector pads (pads end 2.7 in)
+JPX = 2.175                                      # jumper x offset from pin 1 (outside the pin row, clear of the GH courtyard)
+JPDY = 3.85                                      # jumper centre: pad 2 level with the pin pads' inner end
 LEDX, LEDR = 141.6, 144.8                        # activity LED column and its resistors
 LEDY = {"D4": 112.0, "D5": 114.0, "D2": 116.4, "D3": 118.4}     # TX1, RX1, TX0, RX0
 LEDRES = {"D4": "R13", "D5": "R14", "D2": "R11", "D3": "R12"}
@@ -77,18 +87,18 @@ PLACE = {
     "R6": (X23 + 1.875, RT, 90), "R7": (X23 + 0.625, RT, 90), "R8": (X23 - 0.625, RT, 90), "R9": (X23 - 1.875, RT, 90),
     # UART0 (ECI) 51R row in front of J2, chip side (pin 1) at the top: rot 270
     "R2": (X23 - 1.875, RB, 270), "R3": (X23 - 0.625, RB, 270), "R4": (X23 + 0.625, RB, 270), "R5": (X23 + 1.875, RB, 270),
-    # cuttable 5 V jumpers
-    "JP1": (125.0, 124.6, 0),                    # pad 2 (+5V_UART0) on the right, toward J2 pin 1
-    "JP2": (140.9, 106.0, 90),                   # pad 2 (+5V_UART1) on top, toward J3 pin 1
+    # cuttable 5 V jumpers beside pin 1 of their port, pad 2 (port side) toward the connector
+    "JP1": (X23 - 3.125 - JPX, J2Y - JPDY, 270),
+    "JP2": (X23 + 3.125 + JPX, J3Y + JPDY, 90),
     # U1 support: +3V3 caps under the USB pair (pin 1 = +3V3 on top), REGIN caps under pins 7/8
     "C4": (116.2, 117.5, 270), "C5": (117.8, 117.5, 270), "C6": (119.4, 117.5, 270),
     "C3": (121.4, 118.4, 270), "C2": (121.4, 121.8, 270),
     "R1": (123.75, 120.3, 90),                   # RST pull-up, RST (pin 2) on top
-    "C7": (129.4, 112.6, 0),                     # VPP
+    "C7": (129.4, 113.25, 0),                    # VPP, pad 1 level with the jog out of pin 16
     # input power, top left
     "U2": (114.0, CY, 0),
     "C9": (115.4, 111.2, 180),                   # 100 nF at U2 VBUS (pin 1 = VBUS on the right)
-    "FB1": (112.9, 108.6, 0), "C1": (116.3, 108.6, 0), "F1": (116.4, 106.1, 0),
+    "FB1": (112.9, 108.6, 0), "C1": (116.2375, 108.6, 0), "F1": (116.4, 106.1, 0),     # C1 pad 1 under F1 pad 1
     "R10": (113.4, 106.1, 180), "D1": (110.5, 106.1, 0),
 }
 for d, y in LEDY.items():
@@ -97,7 +107,7 @@ for d, y in LEDY.items():
 if VARIANT == "usbc":
     PLACE.update({
         "J1": (103.455, CY, 270),                # pads 7.5 mm from the edge, as uartc (7.53)
-        "R15": (110.6, 111.7, 90),               # CC1 Rd, CC1 at the bottom pad
+        "R15": (110.6, 112.0, 90),               # CC1 Rd, CC1 at the bottom pad (level with A5)
         "R16": (110.6, 116.3, 270),              # CC2 Rd, CC2 at the top pad
         "C8": (109.6, 121.0, 0), "R17": (109.6, 123.4, 0),     # shell RC (as uartc)
     })
@@ -126,7 +136,7 @@ assert near(U(13), (UX + 1.975, UY + 1.25)) and near(U(19), (UX + 1.25, UY - 1.9
 assert near(pad("J3", "1"), (X23 + 3.125, J3Y + 1.85)) and near(pad("J2", "1"), (X23 - 3.125, J2Y - 1.85))
 assert near(pad("R6", "1"), (X23 + 1.875, RT + 0.598)) and near(pad("R2", "1"), (X23 - 1.875, RB - 0.598))
 assert near(pad("C3", "1"), (121.4, 118.4 - 0.863)) and near(pad("R1", "2"), (123.75, 120.3 - 0.598))
-assert near(pad("JP1", "2"), (125.65, 124.6)) and near(pad("JP2", "2"), (140.9, 105.35))
+assert near(pad("JP1", "2"), (128.2, 123.8)) and near(pad("JP2", "2"), (138.8, 104.2))
 assert near(pad("D4", "1"), (LEDX - 0.875, 112.0)) and near(pad("R13", "2"), (LEDR - 0.598, 112.0))
 assert near(pad("R10", "1"), (113.998, 106.1)) and near(pad("D1", "2"), (111.375, 106.1))
 
@@ -137,74 +147,94 @@ if PLACE_ONLY:
     sys.exit(0)
 
 W_USB, W_SIG, W_PWR = 0.24, 0.2, 0.5
+# Routing conventions (checked by tools/check_geometry.py): a track meets a pad along the pad's axis or square to
+# its side; branches leave at 90 or 180 deg; paired vias sit on one straight line with the track they carry.
 
 # ================================================================== USB input
 if VARIANT == "usbc":
-    JX, JRE = 107.5, 108.225
+    JX = 107.5
     Y = {k: CY + d for k, d in (("GND1", -3.25), ("VB1", -2.45), ("CC1", -1.25), ("DNb", -0.75), ("DPa", -0.25),
                                 ("DNa", 0.25), ("DPb", 0.75), ("CC2", 1.75), ("VB2", 2.45), ("GND2", 3.25))}
     assert near(pad("J1", "A6"), (JX, Y["DPa"])) and near(pad("J1", "B7"), (JX, Y["DNb"]))
-    # D- (B7, A7) joined on L4 through two vias under the connector body; D+ (A6, B6) joined on L1 around them
-    for k in ("DNb", "DNa"):
-        VS("USB_D_N", 105.95, Y[k])
-        T("USB_D_N", [(JX, Y[k]), (105.95, Y[k])], 0.2)
-    T("USB_D_N", [(105.95, Y["DNb"]), (105.95, Y["DNa"])], 0.2, L4)
-    T("USB_D_P", [(JX, Y["DPa"]), (105.25, Y["DPa"]), (105.25, Y["DPb"]), (JX, Y["DPb"])], 0.2)
-    # pair to U2 (D+ on pin 1 / top, D- on pin 3 / bottom)
+    # D+/D-: the inner pads A6 (D+) / A7 (D-) run straight on as the pair. The outer B7 (D-, above the pair) and
+    # B6 (D+, below it) each drop into a via right behind the pad row, cross under the other line on L4 and come
+    # back up into a via on their own line: 0.6 / 1.3 mm stubs, nothing under the connector body.
+    XN, XP = 108.85, 109.55
+    VS("USB_D_N", XN, Y["DNb"]); VS("USB_D_N", XN, Y["DNa"])
+    VS("USB_D_P", XP, Y["DPb"]); VS("USB_D_P", XP, Y["DPa"])
+    T("USB_D_N", [(JX, Y["DNb"]), (XN, Y["DNb"])], 0.2)
+    T("USB_D_N", [(XN, Y["DNb"]), (XN, Y["DNa"])], 0.2, L4)
+    T("USB_D_P", [(JX, Y["DPb"]), (XP, Y["DPb"])], 0.2)
+    T("USB_D_P", [(XP, Y["DPb"]), (XP, Y["DPa"])], 0.2, L4)
+    # the pair to U2 (D+ pin 1 on top, D- pin 3 at the bottom), splitting symmetrically around U2's GND via
     p1, p3 = pad("U2", "1"), pad("U2", "3")
-    T("USB_D_P", [(JX, Y["DPa"]), (110.4, Y["DPa"]), (111.1, p1[1]), p1], W_USB)
-    T("USB_D_N", [(JX, Y["DNa"]), (110.4, Y["DNa"]), (111.1, p3[1]), p3], W_USB)
-    # CC1 / CC2 Rd right behind their pads, GND vias beside
-    T("CC1", [(JX, Y["CC1"]), (110.1, Y["CC1"]), pad("R15", "1")], W_SIG)
-    T("CC2", [(JX, Y["CC2"]), pad("R16", "1")], W_SIG)
-    VG(110.6, 110.05)
-    T("GND", [pad("R15", "2"), (110.6, 110.05)], 0.3)
-    VG(110.6, 117.95)
-    T("GND", [pad("R16", "2"), (110.6, 117.95)], 0.3)
-    # J1 GND pads: top one into R15's GND pad, bottom one to a via
-    T("GND", [(JX, Y["GND1"]), (109.9, Y["GND1"]), (110.3, 111.1), pad("R15", "2")], 0.3)
-    VP("GND", 108.95, 117.55)
-    T("GND", [(JX, Y["GND2"]), (108.6, Y["GND2"]), (108.95, 117.55)], 0.3)
-    # VBUS pads: a via behind each, joined on L3 to FB1's via and U2's VBUS via
+    T("USB_D_P", [(JX, Y["DPa"]), (XP, Y["DPa"]), (111.0, Y["DPa"]), (111.7, p1[1]), p1], W_USB)
+    T("USB_D_N", [(JX, Y["DNa"]), (XN, Y["DNa"]), (111.0, Y["DNa"]), (111.7, p3[1]), p3], W_USB)
+    # CC1 / CC2 straight into the side of their Rd; Rd GND pads to a via on their far end
+    T("CC1", [(JX, Y["CC1"]), (pad("R15", "1")[0], Y["CC1"])], W_SIG)
+    T("CC2", [(JX, Y["CC2"]), (pad("R16", "1")[0], Y["CC2"])], W_SIG)
+    r15g, r16g = pad("R15", "2"), pad("R16", "2")
+    VG(r15g[0], 110.25)
+    T("GND", [r15g, (r15g[0], Y["GND1"]), (r15g[0], 110.25)], 0.3)
+    VG(r16g[0], 117.95)
+    T("GND", [r16g, (r16g[0], 117.95)], 0.3)
+    # J1 GND pads: the top one runs into R15's GND stub, the bottom one to its own via
+    T("GND", [(JX, Y["GND1"]), (r15g[0], Y["GND1"])], 0.3)
+    VG(109.3, Y["GND2"])
+    T("GND", [(JX, Y["GND2"]), (109.3, Y["GND2"])], 0.3)
+    # VBUS pads: a via behind each; L3 joins them (right of the D+/D- vias) and takes VBUS up to FB1's vias
     VP("VBUS", 108.95, Y["VB1"])
     VP("VBUS", 108.95, Y["VB2"])
     T("VBUS", [(JX, Y["VB1"]), (108.95, Y["VB1"])], W_PWR)
     T("VBUS", [(JX, Y["VB2"]), (108.95, Y["VB2"])], W_PWR)
-    T("VBUS", [(108.95, Y["VB2"]), (109.7, 115.7), (109.7, Y["VB1"]), (108.95, Y["VB1"])], W_PWR, L3)
-    T("VBUS", [(108.95, Y["VB1"]), (108.95, 109.4), (109.8, 108.6), (110.8, 108.6)], 0.8, L3)
-    # shell: the four THT tabs joined on L4, then 1M || 1nF 2kV to GND (C8, R17)
+    T("VBUS", [(108.95, Y["VB2"]), (109.75, Y["VB2"]), (110.4, Y["VB2"] - 0.65), (110.4, Y["VB1"] + 0.65),
+               (109.75, Y["VB1"]), (108.95, Y["VB1"])], W_PWR, L3)
+    T("VBUS", [(108.95, Y["VB1"]), (108.95, 109.65), (110.0, 108.6)], 0.8, L3)
+    # shell: the four THT tabs joined on L4; the lower right tab straight down to 1 nF 2 kV (C8) and 1M (R17)
     sh = sorted(bd.pads("J1", "SH"))
     (xl, yt), (xl2, yb), (xr, yt2), (xr2, yb2) = sh[0], sh[1], sh[2], sh[3]
     T("USB_SHIELD", [(xr, yt), (xl, yt), (xl, yb), (xr, yb)], 0.4, L4)
-    T("USB_SHIELD", [(xr, yb), (xr, yb + 0.6), (107.4, 120.0), pad("C8", "1")], 0.4)
-    T("USB_SHIELD", [pad("C8", "1"), (108.4, 122.6), pad("R17", "1")], 0.3)
-    VG(111.2, 122.6)
-    T("GND", [pad("C8", "2"), (111.2, 122.6)], 0.4)
-    T("GND", [pad("R17", "2"), (111.2, 122.6)], 0.3)
+    c8a, c8b, r17a, r17b = pad("C8", "1"), pad("C8", "2"), pad("R17", "1"), pad("R17", "2")
+    T("USB_SHIELD", [(xr, yb), (xr, c8a[1]), (xr, r17a[1]), r17a], 0.4)
+    T("USB_SHIELD", [(xr, c8a[1]), c8a], 0.4)
+    VG(c8b[0], 122.5)
+    T("GND", [c8b, (c8b[0], 122.5)], 0.4)
+    VG(c8b[0], r17b[1])
+    T("GND", [r17b, (c8b[0], r17b[1])], 0.3)
+    # FB1 input: VBUS arrives on L3 at two vias in line with FB1 pad 1
+    VP("VBUS", 110.0, 108.6)
+    VP("VBUS", 110.8, 108.6)
+    T("VBUS", [(110.0, 108.6), (110.8, 108.6), pad("FB1", "1")], W_PWR)
 else:
     # JST GH 4P, Holybro baseboard USB pinout: 1 VBUS, 2 D-, 3 D+, 4 GND (pin 1 at the top)
     gv, gn, gp, gg = (pad("J1", str(n)) for n in (1, 2, 3, 4))
     assert near(gv, (104.85, CY - 1.875)) and near(gg, (104.85, CY + 1.875))
     p1, p3 = pad("U2", "1"), pad("U2", "3")
-    # D- is above D+ on the connector but below it on U2: D+ crosses under D- on L4
-    VS("USB_D_P", 106.4, gp[1])
-    T("USB_D_P", [gp, (106.4, gp[1])], W_USB)
-    VS("USB_D_P", 108.6, 112.6)
-    T("USB_D_P", [(106.4, gp[1]), (108.6, 112.6)], W_USB, L4)
-    T("USB_D_P", [(108.6, 112.6), (110.6, 112.6), (111.1, p1[1]), p1], W_USB)
-    T("USB_D_N", [gn, (107.4, gn[1]), (109.0, p3[1]), p3], W_USB)
-    # VBUS straight up to FB1
-    T("VBUS", [gv, (106.6, gv[1]), (109.6, 109.1), (110.8, 108.6), pad("FB1", "1")], W_PWR)
+    # D- is above D+ on the connector but below it on U2: D- goes down on L1 at 45 deg, D+ hops under it on L4
+    # (vias clear of the pin names printed behind the pads)
+    XV = 108.85
+    VS("USB_D_P", XV, gp[1])
+    VS("USB_D_P", XV, p1[1])
+    T("USB_D_P", [gp, (XV, gp[1])], W_USB)
+    T("USB_D_P", [(XV, gp[1]), (XV, p1[1])], W_USB, L4)
+    T("USB_D_P", [(XV, p1[1]), p1], W_USB)
+    T("USB_D_N", [gn, (XV - 0.45, gn[1]), (XV - 0.45 + (p3[1] - gn[1]), p3[1]), p3], W_USB)
+    # VBUS up at 45 deg into a straight run through FB1's two vias into FB1 pad 1
+    dy = gv[1] - 108.6
+    T("VBUS", [gv, (109.6 - dy, gv[1]), (109.6, 108.6), (110.0, 108.6), (110.8, 108.6), pad("FB1", "1")], W_PWR)
+    VP("VBUS", 110.0, 108.6)
     VP("VBUS", 110.8, 108.6)
-    # GND pin and mounting tabs
-    VG(106.4, 116.7)
-    T("GND", [gg, (106.0, gg[1]), (106.4, 116.7)], 0.4)
+    # GND pin to a via past its name; mounting tabs to a via straight out of their inner end
+    VG(109.3, gg[1])
+    T("GND", [gg, (109.3, gg[1])], 0.4)
     for mp in bd.pads("J1", "MP"):
-        vy = mp[1] + (1.75 if mp[1] > CY else -1.75)
-        VP("GND", mp[0] + 0.9, vy)
-        T("GND", [mp, (mp[0] + 0.9, vy)], 0.4)
+        x0_, y0_, x1_, y1_ = bd.pad_bbox("J1", "MP", mp)
+        vy = y1_ + 0.65 if mp[1] > CY else y0_ - 0.65
+        VG(mp[0], vy)
+        T("GND", [mp, (mp[0], vy)], 0.4)
+T("VBUS", [(110.0, 108.6), (110.8, 108.6)], 0.8, L3)
 
-# U2: GND pin 2 to a via between the diverged pair, VBUS pin 5 to a via between the outgoing pair (L3 to FB1)
+# U2: GND pin 2 to a via between the split pair, VBUS pin 5 to a via between the outgoing pair (L3 to FB1's via)
 p2, p5 = pad("U2", "2"), pad("U2", "5")
 VG(111.5, CY)
 T("GND", [p2, (111.5, CY)], 0.3)
@@ -213,19 +243,14 @@ T("USB_D_P", [pad("U2", "1"), pad("U2", "6")], W_USB)
 T("USB_D_N", [pad("U2", "3"), pad("U2", "4")], W_USB)
 VS("VBUS", 116.6, CY)
 T("VBUS", [p5, (116.6, CY)], 0.3)
-T("VBUS", [(116.6, CY), (117.45, 113.15), (117.45, 111.2), (113.2, 111.2), (110.8, 108.8), (110.8, 108.6)], 0.4, L3)
 # C9 100 nF right at U2's VBUS (ST DS4260 Fig. 17): VBUS via beside its pin 1, GND via beside pin 2
-VP("VBUS", 117.45, 111.2)
-T("VBUS", [pad("C9", "1"), (117.45, 111.2)], 0.4)
-VG(113.4, 110.3)
-T("GND", [pad("C9", "2"), (113.8, 110.7), (113.4, 110.3)], 0.4)
-# FB1 input: two vias (all VBUS current changes layer here on the USB-C board)
-if VARIANT == "usbc":
-    VP("VBUS", 110.8, 108.6)
-    T("VBUS", [(110.8, 108.6), pad("FB1", "1")], W_PWR)
-VP("VBUS", 110.0, 108.6)
-T("VBUS", [(110.0, 108.6), (110.8, 108.6)], W_PWR)
-T("VBUS", [(110.0, 108.6), (110.8, 108.6)], 0.8, L3)
+c9a, c9b = pad("C9", "1"), pad("C9", "2")
+VP("VBUS", 117.5, c9a[1])
+T("VBUS", [c9a, (117.5, c9a[1])], 0.4)
+VG(113.4, c9b[1])
+T("GND", [c9b, (113.4, c9b[1])], 0.4)
+T("VBUS", [(116.6, CY), (117.5, CY - 0.9), (117.5, c9a[1]), (117.5, 110.0), (111.4, 110.0), (110.8, 109.4),
+           (110.8, 108.6)], 0.4, L3)
 # pair U2 -> U1 (pins 3 D+, 4 D-)
 p6, p4 = pad("U2", "6"), pad("U2", "4")
 T("USB_D_P", [p6, (116.9, p6[1]), (117.6, U(3)[1]), U(3)], W_USB)
@@ -233,51 +258,56 @@ T("USB_D_N", [p4, (116.9, p4[1]), (117.6, U(4)[1]), U(4)], W_USB)
 
 # ================================================================== input power (top left)
 fb2, c1a, f1a, f1b = pad("FB1", "2"), pad("C1", "1"), pad("F1", "1"), pad("F1", "2")
+assert abs(c1a[0] - f1a[0]) < 1e-3
 T("+5V", [fb2, c1a], W_PWR)
-T("+5V", [c1a, (c1a[0], 107.4), (f1a[0], 106.6), f1a], W_PWR)
+T("+5V", [c1a, (c1a[0], 107.5), f1a], W_PWR)
 T("+5V", [f1a, pad("R10", "1")], W_PWR)
 T("Net-(D1-A)", [pad("R10", "2"), pad("D1", "2")], 0.3)
-VG(109.625, 107.3)
-T("GND", [pad("D1", "1"), (109.625, 107.3)], 0.3)
+VG(pad("D1", "1")[0], 107.3)
+T("GND", [pad("D1", "1"), (pad("D1", "1")[0], 107.3)], 0.3)
 VG(118.45, 108.6)
 T("GND", [pad("C1", "2"), (118.45, 108.6)], 0.4)
-# +5V down to the REGIN caps on L4 (via V5a at the input, V5 beside C2)
+# +5V down to the REGIN caps on L4 (via V5a beside C1 / F1, V5 left of C2)
 VP("+5V", 114.6, 107.5)
 T("+5V", [(114.6, 107.5), (c1a[0], 107.5)], W_PWR)
-VP("+5V", 120.2, 121.0)
-T("+5V", [(114.6, 107.5), (114.6, 121.0), (120.2, 121.0)], W_PWR, L4)
-# +5V_OUT: L3 along the top to JP2, L4 down the left side to JP1
-# (the inner layers are 0.5 oz: 1.0 mm there, and two vias wherever the port current changes layer)
-VO, VO2 = (118.7, f1b[1]), (118.7, f1b[1] - 0.8)
+c2a = pad("C2", "1")
+V5 = (119.6, c2a[1])
+VP("+5V", *V5)
+T("+5V", [(114.6, 107.5), (114.6, V5[1]), V5], W_PWR, L4)
+# +5V_OUT: two vias in line behind F1; L3 along the top to JP2, L4 down the left and along the bottom to JP1
+# (the inner layers are 0.5 oz: 1.0 / 0.7 mm there, and two vias wherever the port current changes layer)
+VO, VO2 = (118.7, f1b[1]), (119.5, f1b[1])
 for v_ in (VO, VO2):
     VP("+5V_OUT", *v_)
-T("+5V_OUT", [f1b, VO], W_PWR)
-T("+5V_OUT", [f1b, (f1b[0] + 0.6, VO2[1]), VO2], W_PWR)
-T("+5V_OUT", [VO, VO2], W_PWR)
-jp2a = pad("JP2", "1")
-VP("+5V_OUT", 140.9, 107.85)
-VP("+5V_OUT", 141.6, 108.4)
-T("+5V_OUT", [VO2, (119.0, 105.0), (139.9, 105.0), (139.9, 107.3), (140.9, 107.85), (141.6, 108.4)], 1.0, L3)
-T("+5V_OUT", [jp2a, (140.9, 107.85), (141.6, 108.4)], W_PWR)
-jp1a = pad("JP1", "1")
-VP("+5V_OUT", 123.15, jp1a[1])
-VP("+5V_OUT", 123.15, jp1a[1] + 0.8)
-T("+5V_OUT", [VO, (112.6, VO[1]), (112.6, 124.6), (123.15, 124.6), (123.15, 125.4)], 0.7, L4)
-T("+5V_OUT", [(123.15, jp1a[1]), jp1a], W_PWR)
-T("+5V_OUT", [(123.15, jp1a[1] + 0.8), (123.7, jp1a[1] + 0.25), jp1a], W_PWR)
-# port 5 V from the jumpers to pin 1 of each connector
-j2p1, j3p1 = pad("J2", "1"), pad("J3", "1")
-T("+5V_UART0", [pad("JP1", "2"), (127.6, 124.6), (129.1, 123.1), (j2p1[0] - 0.3, j2p1[1]), j2p1], W_PWR)
-T("+5V_UART1", [pad("JP2", "2"), (137.4, 105.35), (j3p1[0], 105.35), j3p1], W_PWR)
+T("+5V_OUT", [f1b, VO, VO2], W_PWR)
+jp2a, jp1a = pad("JP2", "1"), pad("JP1", "1")
+JV2 = jp2a[1] + 0.5 + 0.35 + 0.4                 # below JP2 pad 1, clear of its silk outline
+JV1 = jp1a[1] - 0.5 - 0.35 - 0.4                 # above JP1 pad 1
+VP("+5V_OUT", jp2a[0], JV2); VP("+5V_OUT", jp2a[0] - 0.8, JV2)
+T("+5V_OUT", [jp2a, (jp2a[0], JV2), (jp2a[0] - 0.8, JV2)], W_PWR)
+d_ = JV2 - VO2[1]
+T("+5V_OUT", [VO, VO2, (VO2[0] + d_, JV2), (jp2a[0] - 0.8, JV2), (jp2a[0], JV2)], 1.0, L3)
+VP("+5V_OUT", jp1a[0], JV1); VP("+5V_OUT", jp1a[0] - 0.8, JV1)
+T("+5V_OUT", [jp1a, (jp1a[0], JV1), (jp1a[0] - 0.8, JV1)], W_PWR)
+XL, YL = 112.5, 125.0
+T("+5V_OUT", [VO2, VO, (XL + 0.6, VO[1]), (XL, VO[1] + 0.6), (XL, YL - 0.6), (XL + 0.6, YL),
+              (jp1a[0] - 1.4, YL), (jp1a[0] - 0.8, YL - 0.6), (jp1a[0] - 0.8, JV1), (jp1a[0], JV1)], 0.7, L4)
+# port 5 V: out of the side of pin 1 (on the inner half of the pad, clear of the GH silk bracket), along the pin
+# row, then straight into the jumper's port-side pad
+YT, YB = J3Y + 2.2, J2Y - 2.2                    # pin pads run J3Y+1.0..J3Y+2.7 / J2Y-2.7..J2Y-1.0
+j2p1, j3p1, jp1b, jp2b = pad("J2", "1"), pad("J3", "1"), pad("JP1", "2"), pad("JP2", "2")
+T("+5V_UART1", [(j3p1[0], YT), (jp2b[0] - 0.2, YT), (jp2b[0], YT + 0.2), jp2b], W_PWR)
+T("+5V_UART0", [(j2p1[0], YB), (jp1b[0] + 0.2, YB), (jp1b[0], YB - 0.2), jp1b], W_PWR)
 
 # ================================================================== CP2105 supply pins
-# +3V3: pins 5/6 joined, to the C4/C5/C6 tie (pin 1 pads on top), via V33 to L4 (LED bus, R1)
+# +3V3: pins 5/6 joined; pin 6 left along its axis to a tee: down into C6, on to V33 (L4: LED bus, R1)
 T("+3V3", [U(5), U(6)], 0.25)
 c6a, c5a, c4a = pad("C6", "1"), pad("C5", "1"), pad("C4", "1")
-T("+3V3", [U(6), (121.2, U(6)[1]), (120.2, c6a[1] - 0.6), c6a], 0.4)
+V33 = (118.6, U(6)[1])
+T("+3V3", [U(6), (c6a[0], U(6)[1]), c6a], 0.4)
+T("+3V3", [(c6a[0], U(6)[1]), V33], 0.4)
 T("+3V3", [c4a, c5a, c6a], 0.4)
-VP("+3V3", 118.6, 115.2)
-T("+3V3", [(118.6, c5a[1]), (118.6, 115.2)], 0.4)
+VP("+3V3", *V33)
 # GND pads of C4/C5/C6 and vias below
 c6b, c5b, c4b = pad("C6", "2"), pad("C5", "2"), pad("C4", "2")
 T("GND", [c4b, c5b, c6b], 0.4)
@@ -288,67 +318,67 @@ for x in (116.2, 117.8, 119.4):
 T("GND", [U(2), (UX - 1.35, U(2)[1])], 0.25)
 VP("GND", 121.0, 112.5)
 T("GND", [U(2), (121.3, U(2)[1]), (121.0, 112.95), (121.0, 112.5)], 0.25)
-# REGIN (7) + VBUS sense (8) -> C3 pin 1; C2 pin 1 and V5 on the left side
-c3a, c2a = pad("C3", "1"), pad("C2", "1")
-T("+5V", [U(8), (U(8)[0], 116.7), (U(7)[0], 116.7)], 0.3)
-T("+5V", [U(7), (U(7)[0], 116.7), (c3a[0] + 0.3, c3a[1] - 0.3), c3a], 0.4)
-T("+5V", [(120.2, 121.0), c2a], 0.4)
-T("+5V", [(120.2, 121.0), (120.4, 120.6), (120.4, 117.9), (120.8, c3a[1]), c3a], 0.4)
-VG(122.5, 119.3)
-T("GND", [pad("C3", "2"), (122.5, 119.3)], 0.4)
-VG(122.55, 122.7)
-T("GND", [pad("C2", "2"), (122.55, 122.7)], 0.4)
-# /RST -> R1 (pin 2 top), R1 pin 1 (+3V3) via, L4 branch from the +3V3 trunk
-T("RST_N", [U(9), (U(9)[0], 118.9), pad("R1", "2")], W_SIG)
+# REGIN (7) + VBUS sense (8): straight down out of the pins to a tee, into C3's right side;
+# C3's left side round to C2 and V5
+c3a, c3b, c2b = pad("C3", "1"), pad("C3", "2"), pad("C2", "2")
+TEE = (U(7)[0], 116.7)
+T("+5V", [U(8), (U(8)[0], TEE[1]), TEE], 0.3)
+T("+5V", [U(7), TEE], 0.3)
+T("+5V", [TEE, (TEE[0], c3a[1]), c3a], 0.4)
+T("+5V", [c3a, (120.4, c3a[1]), (120.4, c2a[1]), c2a], 0.4)
+T("+5V", [(120.4, c2a[1]), V5], 0.4)
+VG(122.5, c3b[1])
+T("GND", [c3b, (122.5, c3b[1])], 0.4)
+VG(c2b[0], 123.8)
+T("GND", [c2b, (c2b[0], 123.8)], 0.4)
+# /RST straight down into R1; R1 pin 1 (+3V3) to a via, an L4 branch from the +3V3 trunk
+T("RST_N", [U(9), pad("R1", "2")], W_SIG)
 VS("+3V3", 123.75, 121.95)
 T("+3V3", [pad("R1", "1"), (123.75, 121.95)], 0.3)
-T("+3V3", [(118.6, 115.2), (123.2, 115.2), (123.2, 121.4), (123.75, 121.95)], 0.4, L4)
-# VPP -> C7
+T("+3V3", [V33, (123.2, V33[1]), (123.2, 121.4), (123.75, 121.95)], 0.4, L4)
+# VPP -> C7 (pad 1 level with the jog out of pin 16)
 c7a, c7b = pad("C7", "1"), pad("C7", "2")
-T("VPP", [U(16), (127.4, U(16)[1]), (127.9, 113.25), c7a], W_SIG)
+assert near(c7a, (c7a[0], U(16)[1] - 0.5))
+T("VPP", [U(16), (127.0, U(16)[1]), (127.5, c7a[1]), c7a], W_SIG)
 VG(131.7, c7b[1])
 T("GND", [c7b, (131.7, c7b[1])], 0.4)
 
 # ================================================================== UART0 (ECI) -> J2 (bottom)
-# TX on L1; RX via L4; CTS and RTS via L3. Column vias 0.35 mm above the resistors' chip-side pads.
+# TX on L1; RX via L4; CTS and RTS via L3. Each pin straight down into its own via (staggered 0.6 mm), the column
+# vias 0.35 mm above the resistors' chip-side pads.
 rx_, cts_, rts_ = pad("R3", "1"), pad("R4", "1"), pad("R5", "1")
 CV0 = 118.75
 T("ECI_TXD", [U(13), (130.9, U(13)[1]), (pad("R2", "1")[0], 115.975), pad("R2", "1")], W_SIG)
-VS("ECI_RXD", 126.05, 117.0)
-T("ECI_RXD", [U(12), (126.05, 117.0)], W_SIG)
-VS("ECI_RXD", rx_[0], CV0)
-T("ECI_RXD", [(126.05, 117.0), (131.0, 117.0), (rx_[0], CV0)], W_SIG, L4)
-T("ECI_RXD", [(rx_[0], CV0), rx_], W_SIG)
-VS("ECI_RTS", 124.95, 117.1)
-T("ECI_RTS", [U(11), (124.95, 117.1)], W_SIG)
-VS("ECI_RTS", rts_[0], CV0)
-T("ECI_RTS", [(124.95, 117.1), (125.6, 116.45), (134.6, 116.45), (rts_[0], 117.225), (rts_[0], CV0)], W_SIG, L3)
-T("ECI_RTS", [(rts_[0], CV0), rts_], W_SIG)
-VS("ECI_CTS", 124.3, 117.9)
-T("ECI_CTS", [U(10), (124.3, 117.9)], W_SIG)
-VS("ECI_CTS", cts_[0], CV0)
-T("ECI_CTS", [(124.3, 117.9), (133.3, 117.9), (cts_[0], CV0)], W_SIG, L3)
-T("ECI_CTS", [(cts_[0], CV0), cts_], W_SIG)
+EV = {12: 117.0, 11: 117.6, 10: 118.2}           # RXD, RTS, CTS
+for pin, net in ((12, "ECI_RXD"), (11, "ECI_RTS"), (10, "ECI_CTS")):
+    VS(net, U(pin)[0], EV[pin])
+    T(net, [U(pin), (U(pin)[0], EV[pin])], W_SIG)
+for net, col in (("ECI_RXD", rx_), ("ECI_RTS", rts_), ("ECI_CTS", cts_)):
+    VS(net, col[0], CV0)
+    T(net, [(col[0], CV0), col], W_SIG)
+T("ECI_RXD", [(U(12)[0], EV[12]), (rx_[0] - (CV0 - EV[12]), EV[12]), (rx_[0], CV0)], W_SIG, L4)
+T("ECI_RTS", [(U(11)[0], EV[11]), (rts_[0] - (CV0 - EV[11]), EV[11]), (rts_[0], CV0)], W_SIG, L3)
+T("ECI_CTS", [(U(10)[0], EV[10]), (cts_[0] - (CV0 - EV[10]), EV[10]), (cts_[0], CV0)], W_SIG, L3)
 # resistor connector sides straight down into J2
 for rref, pn in (("R2", "2"), ("R3", "3"), ("R4", "4"), ("R5", "5")):
     rp, jp = pad(rref, "2"), pad("J2", pn)
     T(bd.net_of(rref, "2"), [rp, jp], W_SIG)
 
 # ================================================================== UART1 (SCI) -> J3 (top)
-# RTS and CTS on L1; RX via L4; TX via L3.
+# RTS and CTS on L1; RX via L4; TX via L3. Pins straight up into their vias.
 r9, r8, r7, r6 = pad("R9", "1"), pad("R8", "1"), pad("R7", "1"), pad("R6", "1")
 CV1 = 109.3
 T("SCI_RTS", [U(19), (U(19)[0], 110.6), (r9[0] - 0.625, 110.6), (r9[0], 109.975), r9], W_SIG)
 T("SCI_CTS", [U(18), (127.0, U(18)[1]), (127.0, 111.3), (r8[0] - 0.675, 111.3), (r8[0], 110.625), r8], W_SIG)
-VS("SCI_RXD", 124.75, 110.85)
-T("SCI_RXD", [U(20), (124.75, 110.85)], W_SIG)
+VS("SCI_RXD", U(20)[0], 110.85)
+T("SCI_RXD", [U(20), (U(20)[0], 110.85)], W_SIG)
 VS("SCI_RXD", r7[0], CV1)
-T("SCI_RXD", [(124.75, 110.85), (125.9, 109.7), (r7[0] - 0.4, 109.7), (r7[0], CV1)], W_SIG, L4)
+T("SCI_RXD", [(U(20)[0], 110.85), (U(20)[0] + 1.15, 109.7), (r7[0] - 0.4, 109.7), (r7[0], CV1)], W_SIG, L4)
 T("SCI_RXD", [(r7[0], CV1), r7], W_SIG)
-VS("SCI_TXD", 124.15, 110.2)
-T("SCI_TXD", [U(21), (124.15, 110.2)], W_SIG)
+VS("SCI_TXD", U(21)[0], 110.2)
+T("SCI_TXD", [U(21), (U(21)[0], 110.2)], W_SIG)
 VS("SCI_TXD", r6[0], CV1)
-T("SCI_TXD", [(124.15, 110.2), (r6[0] - 0.475, 110.2), (r6[0], 109.725), (r6[0], CV1)], W_SIG, L3)
+T("SCI_TXD", [(U(21)[0], 110.2), (r6[0] - 0.475, 110.2), (r6[0], 109.725), (r6[0], CV1)], W_SIG, L3)
 T("SCI_TXD", [(r6[0], CV1), r6], W_SIG)
 for rref, pn in (("R6", "2"), ("R7", "3"), ("R8", "4"), ("R9", "5")):
     rp, jp = pad(rref, "2"), pad("J3", pn)
@@ -359,36 +389,39 @@ for rref, pn in (("R6", "2"), ("R7", "3"), ("R8", "4"), ("R9", "5")):
 d2k, d3k, d4k, d5k = pad("D2", "1"), pad("D3", "1"), pad("D4", "1"), pad("D5", "1")
 T("LED_TX0", [U(15), (133.7, U(15)[1]), (135.85, d2k[1]), d2k], W_SIG)
 T("LED_RX0", [U(14), (133.2, U(14)[1]), (136.85, d3k[1]), d3k], W_SIG)
-# UART1 LEDs (pins 24 TX1, 23 RX1): vias above the chip, over the top on L3, down to D4 / D5
-VS("LED_TX1", 122.55, 110.2)
-T("LED_TX1", [U(24), (122.55, 110.2)], W_SIG)
-VS("LED_RX1", 123.3, 110.85)
-T("LED_RX1", [U(23), (123.3, 110.85)], W_SIG)
+# UART1 LEDs (pins 24 TX1, 23 RX1): straight up into vias, over the top on L3, down to D4 / D5
+tx1x, rx1x = U(24)[0], U(23)[0]
+VS("LED_TX1", tx1x, 110.2)
+T("LED_TX1", [U(24), (tx1x, 110.2)], W_SIG)
+VS("LED_RX1", rx1x, 110.85)
+T("LED_RX1", [U(23), (rx1x, 110.85)], W_SIG)
 # the vias sit between the LED rows, clear of the TX1/RX1 names printed left of the LEDs
 VS("LED_TX1", 138.4, d4k[1] - 0.95)
 VS("LED_RX1", 137.6, d5k[1] - 0.95)
-T("LED_TX1", [(122.55, 110.2), (122.55, 107.8), (138.4, 107.8), (138.4, d4k[1] - 0.95)], W_SIG, L3)
-T("LED_RX1", [(123.3, 110.85), (123.3, 108.5), (137.6, 108.5), (137.6, d5k[1] - 0.95)], W_SIG, L3)
+T("LED_TX1", [(tx1x, 110.2), (tx1x, 107.8), (138.4, 107.8), (138.4, d4k[1] - 0.95)], W_SIG, L3)
+T("LED_RX1", [(rx1x, 110.85), (rx1x, 108.5), (137.6, 108.5), (137.6, d5k[1] - 0.95)], W_SIG, L3)
 T("LED_TX1", [(138.4, d4k[1] - 0.95), (139.35, d4k[1]), d4k], W_SIG)
 T("LED_RX1", [(137.6, d5k[1] - 0.95), (138.55, d5k[1]), d5k], W_SIG)
-# anodes to their resistors; resistor pin 1 on a +3V3 bus at the right edge, fed from V33 on L4
+# anodes to their resistors; resistor pin 1 on a +3V3 bus at the right edge, fed from the L4 trunk
 for d, rr in LEDRES.items():
     T(bd.net_of(d, "2"), [pad(d, "2"), pad(rr, "2")], 0.3)
 bus_x = pad("R13", "1")[0]
-T("+3V3", [pad("R13", "1"), pad("R14", "1"), pad("R11", "1"), pad("R12", "1")], 0.4)
-VP("+3V3", 146.4, 115.5)
-T("+3V3", [(bus_x, 115.5), (146.4, 115.5)], 0.4)
-T("+3V3", [(123.2, 115.2), (146.1, 115.2), (146.4, 115.5)], 0.4, L4)
+T("+3V3", [pad("R13", "1"), pad("R14", "1"), (bus_x, V33[1]), pad("R11", "1"), pad("R12", "1")], 0.4)
+VP("+3V3", 146.4, V33[1])
+T("+3V3", [(bus_x, V33[1]), (146.4, V33[1])], 0.4)
+T("+3V3", [(123.2, V33[1]), (146.4, V33[1])], 0.4, L4)
 
 # ================================================================== GND at the connectors
+# pin 6 out of its side to a via beside the pin row (level with the 5 V exit, clear of the silk bracket);
+# the J3 tabs to a via each
 j3g, j2g = pad("J3", "6"), pad("J2", "6")
-VG(j3g[0], 106.4)
-T("GND", [j3g, (j3g[0], 106.4)], 0.4)
-VG(j2g[0], 121.6)
-T("GND", [j2g, (j2g[0], 121.6)], 0.4)
+VG(j3g[0] - 1.075, YT)
+T("GND", [(j3g[0], YT), (j3g[0] - 1.075, YT)], 0.4)
+VG(j2g[0] + 1.075, YB)
+T("GND", [(j2g[0], YB), (j2g[0] + 1.075, YB)], 0.4)
 for mp in bd.pads("J3", "MP"):
-    VG(mp[0], 103.7)
-    T("GND", [mp, (mp[0], 103.7)], 0.4)
+    VG(mp[0], mp[1] + 2.05)
+    T("GND", [mp, (mp[0], mp[1] + 2.05)], 0.4)
 
 # ================================================================== zones, keep-outs
 full = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
@@ -400,117 +433,36 @@ for hx, hy in HOLES:
     bd.keepout(Board.circle_pts(hx, hy, KEEP_R), [F, B], "hole_hw_keepout")
     bd.keepout(Board.circle_pts(hx, hy, 1.1 + 0.5), [IN1, IN2], "hole_inner_clearance")
 
-# ================================================================== silkscreen
-S, SB = pcbnew.F_SilkS, pcbnew.B_SilkS
+# ================================================================== silkscreen (top only)
+# Board name, PWR, the activity LED names, each port's name beside its 5 V jumper, and the connector pin names in a
+# strip right behind the pads. No reference designators: they are on F.Fab and in the assembly PDF.
+S = pcbnew.F_SilkS
 TH = 0.15
-bd.text(S, LABEL, 105.3, 101.35, 1.0, TH, hj="left", width=0.85)
+PIN_H = 0.9                                      # pin names: 1.05 mm of ink on a 1.25 mm pitch
+bd.text(S, LABEL, BX0 + 5.6, BY0 + 1.75, 1.0, TH, hj="left", width=0.85)
 bd.text(S, "PWR", pad("D1", "1")[0] + 0.9, 104.35, 1.0, TH)
-bd.text(S, "UART1", 127.1, 104.5, 1.0, TH, hj="right")
-bd.text(S, "UART0", 139.9, 122.0, 1.0, TH, hj="left")
-# jumper names: "U1 5V" = UART1's 5 V ("5V1" would read as 5.1 V)
-bd.text(S, "U1 5V", 142.5, 106.0, 1.0, TH, hj="left")
-bd.text(S, "U0 5V", 122.5, 124.6, 1.0, TH, hj="right")
 for d, name in (("D4", "TX1"), ("D5", "RX1"), ("D2", "TX0"), ("D3", "RX0")):
     bd.text(S, name, pad(d, "1")[0] - 0.95, pad(d, "1")[1], 1.0, TH, hj="right")
-# group designators for the 51R rows (single ones do not fit at a 1.25 mm pitch)
-bd.text(S, "R2-R5", pad("R2", "1")[0] - 0.75, RB, 0.8, TH, hj="right", width=0.75)
-bd.text(S, "R9-R6", pad("R9", "1")[0] - 0.75, RT, 0.8, TH, hj="right", width=0.75)
-# pin names on the bottom side, under each pin column (the top side has the 51R rows behind the pads);
-# odd and even pins staggered so that neighbouring names do not touch
+# pin names read upward; J3's hang from its pads (top), J2's stand on its pads (bottom)
 NAMES = ["5V", "TX", "RX", "CTS", "RTS", "GND"]
-for jref, ys in (("J3", (102.0, 105.0)), ("J2", (126.0, 123.0))):
-    for n, nm in enumerate(NAMES, 1):
-        x = pad(jref, str(n))[0]
-        bd.text(SB, nm, x, ys[(n - 1) % 2], 1.0, TH, angle=90, mirror=True)
-bd.text(SB, "UART1", 119.5, 102.9, 1.0, TH, mirror=True)
-bd.text(SB, "UART0", 119.5, 125.1, 1.0, TH, mirror=True)
+for n, nm in enumerate(NAMES, 1):
+    bd.text(S, nm, pad("J3", str(n))[0], LBL_T, PIN_H, TH, angle=90, hj="right")
+    bd.text(S, nm, pad("J2", str(n))[0], LBL_B, PIN_H, TH, angle=90, hj="left")
+# port names on the far side of the jumper (outline +-1.06 mm across)
+bd.text(S, "UART1", pad("JP2", "1")[0] + 1.06 + 0.35, J3Y + JPDY, 1.0, TH, hj="left")
+bd.text(S, "UART0", pad("JP1", "1")[0] - 1.06 - 0.35, J2Y - JPDY, 1.0, TH, hj="right")
 if VARIANT == "gh4":
     for n, nm in enumerate(["VBUS", "D-", "D+", "GND"], 1):
         p_ = pad("J1", str(n))
-        bd.text(SB, nm, 107.0 if n % 2 else 111.0, p_[1], 1.0, TH, hj="left", mirror=True)
+        bd.text(S, nm, p_[0] + 0.85 + 0.25, p_[1], PIN_H, TH, hj="left")
 
-# ================================================================== reference designators on the top silk, where they fit
+
 def bbox_mm(item):
     bb = item.BBox() if isinstance(item, pcbnew.SHAPE_POLY_SET) else item.GetBoundingBox()
     return (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
 
 
-def overlap(a, b_, gap=0.0):
-    return not (a[2] + gap <= b_[0] or b_[2] + gap <= a[0] or a[3] + gap <= b_[1] or b_[3] + gap <= a[1])
-
-
-PADS = []
-for fp in b.GetFootprints():
-    for p_ in fp.Pads():
-        if p_.IsOnLayer(F) or p_.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
-            PADS.append(bbox_mm(p_))
-SILK = [bbox_mm(t) for t in b.GetDrawings() if t.GetClass() == "PCB_TEXT" and t.GetLayer() == S]
-FPSILK = {}
-for fp in b.GetFootprints():
-    FPSILK[fp.GetReference()] = [bbox_mm(g) for g in fp.GraphicalItems() if g.GetLayer() == S]
-REF_FREE = []                                    # refs that found no place (they are on F.Fab and the assembly PDF)
-
-
-def _fits(bb, ref):
-    if bb[0] < BX0 + 0.4 or bb[1] < BY0 + 0.4 or bb[2] > BX1 - 0.4 or bb[3] > BY1 - 0.4:
-        return False
-    if any(overlap(bb, pb, 0.15) for pb in PADS):
-        return False
-    if any(overlap(bb, sb, 0.15) for sb in SILK):
-        return False
-    if any(overlap(bb, g, 0.1) for r_, gs in FPSILK.items() if r_ != ref for g in gs):
-        return False
-    if any(math.hypot(max(bb[0] - hx, 0, hx - bb[2]), max(bb[1] - hy, 0, hy - bb[3])) < 1.4 for hx, hy in HOLES):
-        return False
-    return True
-
-
-def try_ref(ref):
-    fp = bd.fps[ref]
-    cy_ = fp.GetCourtyard(F)
-    x0, y0, x1, y1 = bbox_mm(cy_) if cy_.OutlineCount() else bbox_mm(fp)
-    cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
-    cands = [((cx, y0 - 0.55), "center"), ((cx, y1 + 0.55), "center"), ((x0 - 0.15, cyy), "right"),
-             ((x1 + 0.15, cyy), "left"), ((x0, y0 - 0.55), "left"), ((x1, y0 - 0.55), "right"),
-             ((x0, y1 + 0.55), "left"), ((x1, y1 + 0.55), "right"),
-             ((cx, y0 - 0.8), "center"), ((cx, y1 + 0.8), "center")]
-    # rotated (reading upward) above / below the part, for parts packed side by side in a row
-    for yy in (y1 + 0.2, y0 - 0.2):
-        cands.append(((cx, yy), "rot"))
-    t = bd.text(S, ref, 0, 0, 0.8, TH, width=0.75)
-    for (x, y), hj in cands:
-        if hj == "rot":
-            t.SetTextAngleDegrees(90)
-            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT if y > cyy else pcbnew.GR_TEXT_H_ALIGN_LEFT)
-            t.SetPosition(P(x, y))
-            bb = bbox_mm(t)
-            if not _fits(bb, ref):
-                continue
-            SILK.append(bb)
-            return True
-        t.SetTextAngleDegrees(0)
-        t.SetPosition(P(x, y))
-        t.SetHorizJustify({"left": pcbnew.GR_TEXT_H_ALIGN_LEFT, "right": pcbnew.GR_TEXT_H_ALIGN_RIGHT,
-                           "center": pcbnew.GR_TEXT_H_ALIGN_CENTER}[hj])
-        bb = bbox_mm(t)
-        if not _fits(bb, ref):
-            continue
-        SILK.append(bb)
-        return True
-    b.Remove(t)
-    REF_FREE.append(ref)
-    return False
-
-
-gl = bd.text(S, "R11-R14", 147.2, (LEDY["D4"] + LEDY["D3"]) / 2, 0.8, TH, angle=90, width=0.75)
-SILK.append(bbox_mm(gl))
-ORDER = ["U1", "U2", "J1", "J2", "J3", "C6", "C5", "C4", "C3", "C2", "R15", "R16", "F1", "FB1", "C1", "C7", "C8",
-         "C9", "R1", "R10", "R17", "D1", "JP1", "JP2"]
-for ref in ORDER:
-    if ref in bd.fps:
-        try_ref(ref)
-print("refs without a silk place:", REF_FREE)
-TEXTBB = SILK + [bbox_mm(t) for t in b.GetDrawings() if t.GetClass() == "PCB_TEXT" and t.GetLayer() == SB]
+TEXTBB = [bbox_mm(t) for t in b.GetDrawings() if t.GetClass() == "PCB_TEXT" and t.GetLayer() == S]
 
 # ================================================================== title block, aux origin
 tb = b.GetTitleBlock()

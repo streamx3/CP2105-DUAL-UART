@@ -4,7 +4,7 @@
 
 Rules follow JLCPCB's 4-layer capabilities (jlcpcb.com/capabilities/pcb-capabilities, 2026-12-18) with margin:
 0.15 mm clearance/track (JLC min 0.09), 0.3 mm drill vias (JLC's free size), 0.3 mm copper to edge (JLC 0.2 routed,
-0.3 recommended), silk text >= 0.8 mm (designators; labels are 1.0 mm, JLC's recommended minimum) / 0.15 mm stroke. Settings that are not rules are KiCad's defaults,
+0.3 recommended), silk text >= 0.8 mm (connector pin names are 0.9 mm, other labels 1.0 mm, JLC's recommended minimum) / 0.15 mm stroke. Settings that are not rules are KiCad's defaults,
 taken from adapter-pcbs/16607-fpv-v0.1 (same KiCad 10 version).
 """
 import json, os
@@ -100,7 +100,11 @@ if __name__ == "__main__":
         p["net_settings"]["netclass_patterns"] = (
             [{"netclass": "Power", "pattern": n} for n in ("VBUS", "+5V", "/+5V_OUT", "/+5V_UART0", "/+5V_UART1")]
             + [{"netclass": "USB", "pattern": n} for n in ("/USB_D_P", "/USB_D_N")])
-        p["net_settings"]["netclass_assignments"] = None
+        p["net_settings"]["netclass_assignments"] = {}             # as KiCad 10 writes it
+        # the template's root sheet entry names the template's schematic: point it at this project's (KiCad rewrote
+        # it this way, keeping the entry's uuid, when the USB-C project was opened)
+        for sh_ in p["schematic"]["top_level_sheets"]:
+            sh_["filename"], sh_["name"] = prj + ".kicad_sch", prj
         with open(os.path.join(d, prj + ".kicad_pro"), "w") as fh:
             json.dump(p, fh, indent=2, sort_keys=True)
             fh.write("\n")

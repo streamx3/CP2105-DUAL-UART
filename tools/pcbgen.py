@@ -127,6 +127,17 @@ class Board:
             r.SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))     # readable on the assembly drawing
             r.SetTextThickness(mm(0.1))
             r.SetPosition(P(x, y))
+            # most footprints also carry their own "${REFERENCE}" text on the fab layer (0.26-1 mm), which would print a
+            # second designator on top of this one. Then that text is the designator: sized like this one, and the
+            # field is hidden. (KiCad 10 keeps no hide flag on footprint texts, and removing it would make the
+            # footprint differ from its library; DRC does not compare text sizes.)
+            own = [g for g in fp.GraphicalItems()
+                   if g.GetClass() == "PCB_TEXT" and g.GetText() == "${REFERENCE}" and g.GetLayer() == fab]
+            for g in own:
+                g.SetTextSize(pcbnew.VECTOR2I(mm(0.6), mm(0.6)))
+                g.SetTextThickness(mm(0.1))
+            if own:
+                r.SetVisible(False)
         fp.Value().SetVisible(False)
         self.b.Add(fp)
         self.fps[ref] = fp
@@ -162,6 +173,15 @@ class Board:
                 v = p.GetPosition()
                 out.append((r4(pcbnew.ToMM(v.x)), r4(pcbnew.ToMM(v.y))))
         return out
+
+    def pad_bbox(self, ref, num, at=None):
+        """(x0, y0, x1, y1) of the pad `num` of `ref` (the one centred on `at` when several share the number)"""
+        for p in self.fps[ref].Pads():
+            v = p.GetPosition()
+            if p.GetNumber() == num and (at is None or (abs(pcbnew.ToMM(v.x) - at[0]) < 1e-3 and abs(pcbnew.ToMM(v.y) - at[1]) < 1e-3)):
+                bb = p.GetBoundingBox()
+                return tuple(r4(pcbnew.ToMM(c)) for c in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom()))
+        raise KeyError((ref, num, at))
 
     def net_of(self, ref, num):
         return self.pinnet.get((ref, num))
