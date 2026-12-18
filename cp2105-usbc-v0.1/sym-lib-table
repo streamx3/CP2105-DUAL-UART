@@ -1,4 +1,0 @@
-(sym_lib_table
-	(version 7)
-	(lib (name "cp2105") (type "KiCad") (uri "${KIPRJMOD}/../lib/cp2105.kicad_sym") (options "") (descr "Project symbols shared by both CP2105 boards"))
-)

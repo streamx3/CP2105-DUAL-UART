@@ -1,4 +1,4 @@
 (fp_lib_table
 	(version 7)
-	(lib (name "cp2105") (type "KiCad") (uri "${KIPRJMOD}/../lib/cp2105.pretty") (options "") (descr "Project footprints shared by both CP2105 boards"))
+	(lib (name "cp2105") (type "KiCad") (uri "${KIPRJMOD}/../lib/cp2105.pretty") (options "") (descr "Project footprints (tools/make_lib.py): USB-C land for a board-edge mount"))
 )

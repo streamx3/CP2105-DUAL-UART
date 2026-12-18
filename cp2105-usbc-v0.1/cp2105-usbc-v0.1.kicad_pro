@@ -165,8 +165,8 @@
         "min_text_thickness": 0.15,
         "min_through_hole_diameter": 0.3,
         "min_track_width": 0.15,
-        "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.5,
+        "min_via_annular_width": 0.075,
+        "min_via_diameter": 0.45,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -603,23 +603,23 @@
       },
       {
         "netclass": "Power",
-        "pattern": "+5V_OUT"
+        "pattern": "/+5V_OUT"
       },
       {
         "netclass": "Power",
-        "pattern": "+5V_UART0"
+        "pattern": "/+5V_UART0"
       },
       {
         "netclass": "Power",
-        "pattern": "+5V_UART1"
+        "pattern": "/+5V_UART1"
       },
       {
         "netclass": "USB",
-        "pattern": "USB_D_P"
+        "pattern": "/USB_D_P"
       },
       {
         "netclass": "USB",
-        "pattern": "USB_D_N"
+        "pattern": "/USB_D_N"
       }
     ]
   },

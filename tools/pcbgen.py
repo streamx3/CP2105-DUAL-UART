@@ -90,6 +90,8 @@ class Board:
         if side == B:
             fp.Flip(P(x, y), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         fp.SetOrientationDegrees(rot)
+        fp.SetField("Description", c["fields"].get("Description", ""))   # the symbol's, even when empty
+        fp.GetField("Description").SetVisible(False)
         for k, v in c["fields"].items():
             if k in ("Footprint", "Reference", "Value"):
                 continue
@@ -255,10 +257,10 @@ class Board:
         self.b.Add(s)
         return s
 
-    def text(self, layer, s_, x, y, size=0.8, th=0.15, angle=0, hj=None, vj=None, bold=False, mirror=False):
+    def text(self, layer, s_, x, y, size=0.8, th=0.15, angle=0, hj=None, vj=None, bold=False, mirror=False, width=None):
         t = pcbnew.PCB_TEXT(self.b)
         t.SetText(s_); t.SetLayer(layer); t.SetPosition(P(x, y))
-        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(th))
+        t.SetTextSize(pcbnew.VECTOR2I(mm(width or size), mm(size))); t.SetTextThickness(mm(th))
         t.SetTextAngleDegrees(angle)
         if bold:
             t.SetBold(True)

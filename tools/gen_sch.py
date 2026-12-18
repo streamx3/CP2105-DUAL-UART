@@ -24,7 +24,7 @@ FP_F = "Fuse:Fuse_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
 FP_JP = "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
 FP_U1 = "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.75x2.75mm"
 FP_U2 = "Package_TO_SOT_SMD:SOT-23-6"
-FP_USBC = "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+FP_USBC = "cp2105:USB_C_Receptacle_HRO_TYPE-C-31-M-12_BoardEdge"   # tools/make_lib.py
 FP_GH4 = "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
 FP_GH6 = "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
 

@@ -59,7 +59,7 @@ DRU = """(version 1)
 
 FP_TABLE = """(fp_lib_table
 \t(version 7)
-\t(lib (name "cp2105") (type "KiCad") (uri "${KIPRJMOD}/../lib/cp2105.pretty") (options "") (descr "Project footprints shared by both CP2105 boards"))
+\t(lib (name "cp2105") (type "KiCad") (uri "${KIPRJMOD}/../lib/cp2105.pretty") (options "") (descr "Project footprints (tools/make_lib.py): USB-C land for a board-edge mount"))
 )
 """
 SYM_TABLE = """(sym_lib_table
@@ -82,7 +82,7 @@ if __name__ == "__main__":
         p["erc"]["erc_exclusions"] = []
         ds["rules"].update({
             "min_clearance": 0.15, "min_track_width": 0.15, "min_connection": 0.0,
-            "min_via_diameter": 0.5, "min_via_annular_width": 0.1, "min_through_hole_diameter": 0.3,
+            "min_via_diameter": 0.45, "min_via_annular_width": 0.075, "min_through_hole_diameter": 0.3,
             "min_hole_clearance": 0.2, "min_hole_to_hole": 0.25, "min_copper_edge_clearance": 0.3,
             "min_silk_clearance": 0.0, "min_text_height": 1.0, "min_text_thickness": 0.15,
             "solder_mask_to_copper_clearance": 0.0,
@@ -98,13 +98,14 @@ if __name__ == "__main__":
             netclass("USB", USB_W, USB_CLR, 1, dp_w=USB_W, dp_gap=USB_GAP),
         ]
         p["net_settings"]["netclass_patterns"] = (
-            [{"netclass": "Power", "pattern": n} for n in ("VBUS", "+5V", "+5V_OUT", "+5V_UART0", "+5V_UART1")]
-            + [{"netclass": "USB", "pattern": n} for n in ("USB_D_P", "USB_D_N")])
+            [{"netclass": "Power", "pattern": n} for n in ("VBUS", "+5V", "/+5V_OUT", "/+5V_UART0", "/+5V_UART1")]
+            + [{"netclass": "USB", "pattern": n} for n in ("/USB_D_P", "/USB_D_N")])
         p["net_settings"]["netclass_assignments"] = None
         with open(os.path.join(d, prj + ".kicad_pro"), "w") as fh:
             json.dump(p, fh, indent=2, sort_keys=True)
             fh.write("\n")
         open(os.path.join(d, prj + ".kicad_dru"), "w").write(DRU)
         open(os.path.join(d, "fp-lib-table"), "w").write(FP_TABLE)
-        open(os.path.join(d, "sym-lib-table"), "w").write(SYM_TABLE)
+        if os.path.exists(os.path.join(d, "sym-lib-table")):
+            os.remove(os.path.join(d, "sym-lib-table"))     # only stock symbols are used
         print("wrote", d)

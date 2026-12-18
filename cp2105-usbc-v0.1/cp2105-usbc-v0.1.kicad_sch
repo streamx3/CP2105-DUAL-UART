@@ -5596,7 +5596,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+		(property "Footprint" "cp2105:USB_C_Receptacle_HRO_TYPE-C-31-M-12_BoardEdge"
 			(at 38.1 66.04 0)
 			(hide yes)
 			(show_name no)
