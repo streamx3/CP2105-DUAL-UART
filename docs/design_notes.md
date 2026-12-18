@@ -138,10 +138,11 @@ JLC04161H-7628, JLCPCB's default 4-layer 1.6 mm build, at no extra cost: 35 µm 
 - **Power traces:** port 5 V 0.5 mm on L1, 0.7 mm on L4, 1.0 mm on L3 (0.5 oz); VBUS 0.5 mm on L1 and 0.8 mm into FB1 on L3 (0.5 mm for the second USB-C VBUS pad, 0.3-0.4 mm to U2 pin 5 and C9); +5V and +3V3 0.4-0.5 mm.
 - **Vias** (0.3 mm drill, JLC's no-cost size): power 0.6 mm; signal 0.45 mm, also for two low-current taps (+3V3 at R1, VBUS at U2 pin 5); GND 0.5 mm beside small pads and 0.6 mm elsewhere. A pair of power vias is joined by one straight track on each layer it serves, and the feeds meet the pair at 90°.
 - **+5V_OUT to JP1** runs 0.7 mm on L4 down the left side and along the bottom (about 43 mm). Every shorter path crosses the CP2105's hop zone: +3V3 and +5V on L4, the ECI CTS/RTS and LED hops on L3.
-- **LED lines** drop into each cathode from above, along the gaps between the LED names, so no name is printed over copper.
-- **CP2105 pins:** tracks are no wider than the pin (0.25 mm) for the first 0.3 mm out of it.
+- **LED lines** run along the gaps between the LED names and drop into each cathode from above, so no name is printed over copper: TX0, RX0 and RX1 through a 0.2 mm 45° step and then 0.33-0.53 mm straight into the pad, TX1 straight down from its via.
+- **CP2105 pins:** tracks are no wider than the pin (0.25 mm) for the first 0.3 mm out of it. REGIN (pin 7) and the VBUS sense (pin 8) join in a symmetric Y under the package (arms 90° apart, no wedge between the pins), which continues down and round into C3.
+- **GND stitching:** 0.6 mm vias on a 2.5 mm grid wherever there is room (clear of parts, tracks, holes and silk text), plus six placed by hand round U1, between the UART1 51 Ω pads and by the LEDs (the owner's, §13; the one between R9 and R8 is 0.5 mm, to keep 0.35 mm from their pads).
 - **L2 under the USB vias:** the four D+/D- crossing vias' antipads merge into a void of about 1.2 × 2 mm in the GND plane under the pair. That is irrelevant at 12 Mb/s.
-- **Geometry:** a track meets a pad along the pad's axis or square to its side, and branches leave at 90° or 180°: no acute angle anywhere (acid traps, and the wedges between a slanted track and a pad edge). The CP2105 pins go straight out into their vias (staggered 0.6 mm where they are neighbours). `tools/check_geometry.py` checks every junction and pad entry on every copper layer, which KiCad's DRC does not.
+- **Geometry:** a track meets a pad along the pad's axis, square to its side or along a radius of a rounded edge (the 5 V traces into the jumpers aim at the centre of the pad's rounded corner), and branches leave at 90° or 180° (the REGIN/VBUS-sense Y at 135°): no acute angle anywhere (acid traps, and the wedges between a slanted track and a pad edge). Bends are 45°: every right-angle corner is chamfered (the owner's rule, §13), and a track runs straight far enough out of a pad that the bend's inner corner stays ≥ 0.15 mm from it (no notch between the slanted edge and the pad). The CP2105 pins go straight out into their vias (staggered 0.6 mm where they are neighbours). `tools/check_geometry.py` checks every junction, bend and pad entry on every copper layer against the pads' real outlines, which KiCad's DRC does not.
 
 ### 6.3 Vias and pads (JLCPCB)
 
@@ -236,7 +237,8 @@ See `<board>/fab/<board>-bom.csv`. LCSC numbers were checked on jlcpcb.com and l
 
 ## 11. Verification
 
-- ERC 0 on both schematics. DRC with schematic parity, refilled zones and all severities: 0 violations, 0 unconnected, 0 parity issues on both boards (kicad-cli 10.0.7). `tools/check_geometry.py`: 0 acute junctions and 0 slanted pad entries on both boards.
+- ERC 0 on both schematics. DRC with schematic parity, refilled zones and all severities: 0 violations, 0 unconnected, 0 parity issues on both boards (kicad-cli 10.0.7). `tools/check_geometry.py`: 0 acute junctions, 0 right-angle corners, 0 slanted pad entries and 0 notches beside pads on both boards. The drill files hold one 0.3 mm hole per via (124 on the USB-C board, 127 on the GH4 board).
+- Board images: `tools/make_images.py` writes `<board>/images/<board>-{top,bottom,angle}.png` (kicad-cli raytraced renders, shown in the README). KiCad 10 has no 3D model of the HRO TYPE-C-31-M-12, so `tools/make_lib.py` writes a simplified one (shell, mouth, tongue, rear legs, from the data sheet's dimensions) to `lib/cp2105.3dshapes` and the footprint points at it. Nor is there a model under the CP2105 footprint's name (its 2.75 mm exposed-pad land, DS Table 9), so the board shows KiCad's QFN-24 EP 2.7 mm model, which is the CP2105's own package (4 × 4 mm, exposed pad 2.70 mm typ, DS Table 8; the model is 0.77 mm high, the chip 0.75 mm typ). Both are for the 3D view only; `make_images.py` stops if any part's model file is missing.
 - Every area of both boards was rendered at 50-80 px/mm (copper with and without the pours, mask + silk) and inspected.
 - Research and its independent verification (2026-12-18): CP2105 DS Rev 1.1, AN721 Rev 1.2, CP2105-EK Rev 0.5, Holybro baseboard docs and schematics, DS-009, JLCPCB capability, impedance and assembly pages, LCSC/JLC part data. The verifiers confirmed every critical fact. Their one correction was the USB width (9.38 mil rather than 9.24 mil), which is applied.
 - Data sheets: `datasheet/` (see `docs/third-party-files.md`).
@@ -259,7 +261,7 @@ After the first layout, four independent reviewers checked the design: electrica
 | No reverse blocking on the port 5 V (back-feed with an FC's TELEM 5 V while the jumper is closed) | minor | kept as specified: the jumper is the control, and a diode would cost 0.3-0.4 V on pin 1. Documented (§4) |
 | Activity LEDs need the one-time CP2105 configuration | minor | kept; procedure in §5. The alternative is to drive the LEDs from the UART lines (VIO, 1 kΩ, LED to the chip side of each 51 Ω), which works on blank parts |
 | USB-C D± row joins run under the connector body, insulated only by mask | minor | kept, as on uartc with the same connector. **Superseded by §13:** redone behind the pad row |
-| USB-C overhang 0.2 mm vs 0.46 mm in the HRO drawing | minor | kept at uartc's 0.22 mm; check the first boards with a thick-overmold cable |
+| USB-C overhang 0.2 mm vs 0.46 mm in the HRO drawing | minor | kept at 0.2 mm (0.195; uartc about 0.17 mm, its pads 7.53 mm from the edge); check the first boards with a thick-overmold cable |
 | Decoupling 3-8 mm from U1; one GND via at U1 | minor | kept: the plugged-via rule rules out vias in the exposed pad. It is a 12 Mb/s part with on-chip regulation |
 
 ## 13. Owner review (2026-12-18)
@@ -301,3 +303,33 @@ finding then checked by a separate agent trying to refute it, added:
 | §6.2 sizes, a stale §12 row and §13 row 3 out of date | Corrected |
 | No "Mark on PCB" setting: JLCPCB's order number could land on the pin names | "Remove Mark" in §7 and in each board's order sheet |
 | L3 VBUS run 0.8 mm (refuted: documented choice, about 5 mΩ); GND pour under the USB-C shell (refuted: not a rule here, harmless) | Kept |
+
+The owner then edited the USB-C board in KiCad (2026-12-18). The edits are ported into `tools/gen_pcb.py` and applied
+to both boards:
+
+| Edit | Ported as |
+|---|---|
+| 14 of the 16 right-angle track corners chamfered to 45° (USB-C shell, +5V on L1 and L4, VBUS on L3, SCI RTS/CTS, the LED lines on L1 and L3) | As drawn, on both boards, except the three L1 LED lines (next row) and the chamfer beside C3, whose 0.36 mm leg left a notch against the pad (now 0.2 mm, so 0.33 mm of straight track leaves the pad). The two corners left at REGIN/VBUS sense under the CP2105 are now a symmetric Y (§6.2). `check_geometry.py` now flags any right-angle corner |
+| LED lines cut diagonally into their cathode pads (45° pad entry) | A 0.2 mm 45° step, then 0.33-0.53 mm straight into the pad |
+| SCI CTS moved to one 45° jog at y 111.4 | As drawn |
+| +3V3 LED-bus via moved onto the bus, between R14 and R11 | As drawn |
+| Six GND stitching vias round U1, the UART1 51 Ω row and the LEDs | Kept. The one between R9 and R8 was 0.30 mm from their pads (rule 0.35, DRC error): now 0.5 mm and 0.05 mm lower. The one at (138.8, 114.1) sat under the RX1 name: moved left of it, to (136.0, 114.1) |
+
+A three-lens review of that port (copper, images and 3D models, docs and fab outputs), each finding then checked by
+a separate agent trying to refute it, found:
+
+| Finding | Action |
+|---|---|
+| The 0.4 mm LED steps ended 0.125 mm above the D3/D5 pads: their inner corner was 0.08 mm from the pad, a notch | 0.2 mm steps (0.33 mm straight into D3/D5, 0.53 mm into D2) |
+| The owner's chamfer beside C3 left the same notch (0.08 mm) | Shorter chamfer (§13 above) |
+| The port 5 V traces bent 0.3 mm above the jumper pads, leaving a narrow slot over the pads' corner (older than this change) | They now run at 45° straight at the centre of the jumper pad's rounded corner (r 0.5 mm), meeting its edge square |
+| `check_geometry.py` judged pad entries on the pads' bounding boxes and missed such notches | It now uses the pads' real outlines and checks rule 4: a 45° bend next to a pad keeps its inner corner ≥ 0.15 mm from it |
+| `make_images.py` would render a part whose model file is missing without it and without an error | It checks every model path first and stops |
+| The angled view changed on every run (perspective), and hid the "0" of UART0 | Orthographic and turned less: identical files for an unchanged board, UART0 and PWR readable |
+| The QFN stand-in was described as 0.9 mm high and the CP2105 as having a 2.75 mm pad | Corrected (§11): the model is 0.77 mm, the chip 0.75 mm with a 2.70 mm pad; 2.75 mm is the land |
+| The receptacle model's legs reached 0.9 mm behind the shell (drawing: 0.40) and its docstring said 16 legs and 7.3 mm | Legs 0.45 mm; docstring describes what is drawn |
+| USB-C overhang given as 0.17, 0.2 and 0.22 mm in different places | 0.2 mm (0.195) everywhere |
+| §6.2 / §13 wording on the LED entries, the 90/180° branch rule (the Y is at 135°) | Corrected |
+| Order sheets said "the four GH ports" | Corrected in `make_fab.sh` |
+| README's regenerate steps had no DRC/ERC | Added (both must report 0) |
+| A 0.2 mm GND pour strip between SCI RTS and CTS where the owner moved CTS (refuted: at the zone's minimum width, anchored at both ends, DRC clean) | Kept |

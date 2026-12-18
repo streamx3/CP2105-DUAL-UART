@@ -55,7 +55,7 @@ REMARK (paste into "PCB Remark")
   Keep the solder mask openings 1:1 as in the files.
 
 CHECK in the production file
-  The four GH ports' pin names and UART0/UART1 on the top silkscreen are intact (no order number on them).
+  The GH 6P ports' pin names (on the GH board also VBUS/D-/D+/GND at J1) and UART0/UART1 on the top silkscreen are intact (no order number on them).
   The solder jumpers JP1/JP2 show bare copper between their pads (one mask opening each).
 EOT
   echo "$D:"; ls "$F" "$F/gerbers" | tr '\n' ' '; echo
